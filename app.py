@@ -85,7 +85,12 @@ def decoration_asset(asset_name: str):
     }
     if asset_name not in allowed:
         raise HTTPException(404, "Imagem decorativa não encontrada.")
-    media_type = "image/svg+xml" if asset_name.endswith(".svg") else "image/png"
+    if asset_name.endswith(".svg"):
+        media_type = "image/svg+xml"
+    elif asset_name.endswith(".jpg"):
+        media_type = "image/jpeg"
+    else:
+        media_type = "image/png"
     return FileResponse(f"assets/{asset_name}", media_type=media_type)
 def _client_ip(request):
     return request.client.host if request.client else "unknown"
