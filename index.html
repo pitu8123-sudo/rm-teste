@@ -152,6 +152,18 @@
     const $=selector=>document.querySelector(selector);
     const file=$('#file'),preview=$('#preview'),go=$('#go'),status=$('#status'),result=$('#result');
     let selected=null,pes=null,aiImage=null,previewUrl=null;
+    const ADMIN_NOTIFICATION_KEY='matriz_magica_admin_pes_notifications';
+
+    async function notifyAdminPesReady(){
+      try{
+        if(localStorage.getItem(ADMIN_NOTIFICATION_KEY)!=='true'||!('Notification'in window)||Notification.permission!=='granted')return;
+        const response=await fetch('/api/admin/session',{credentials:'same-origin'});
+        if(!response.ok)return;
+        const session=await response.json();
+        if(!session.authenticated)return;
+        new Notification('Arquivo PES pronto',{body:'A matriz PES foi criada e está pronta para conferir ou baixar.',icon:'/assets/logo-matriz-magica.png'});
+      }catch(error){console.warn('Não foi possível enviar a notificação administrativa:',error);}
+    }
 
     function setSelectedImage(blob,name,fromAi=false){
       selected=blob;
@@ -257,6 +269,7 @@
         }));
         result.hidden=false;
         status.textContent='Matriz PES pronta. Confira a prévia antes de baixar.';
+        void notifyAdminPesReady();
       }catch(error){status.textContent='Não foi possível gerar: '+error.message;}
       finally{go.disabled=!selected;go.textContent='Gerar matriz PES';}
     });

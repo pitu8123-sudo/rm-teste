@@ -18,6 +18,9 @@
     h2{font-size:19px;margin:0 0 12px}label{display:block;font-size:14px;font-weight:650;margin:12px 0 5px}
     input{width:100%;padding:11px;border:1px solid #d9cfdf;border-radius:9px;font:inherit}
     button{background:#542b72;color:white;border:0;border-radius:10px;padding:12px 16px;font-weight:700;margin-top:14px;cursor:pointer}
+    .settings{margin-top:20px;padding-top:18px;border-top:1px solid #dfc9f0}
+    .setting{display:flex;align-items:center;gap:10px;margin:12px 0;font-weight:650}
+    .setting input{width:auto}
     .muted{font-size:13px;color:#766d7e}#status{min-height:24px;white-space:pre-wrap}
     [hidden]{display:none!important}
     @media(max-width:520px){.head{display:block}nav{margin-top:12px}}
@@ -45,11 +48,33 @@
     <section class="card" id="admin-card" hidden>
       <h2>Sessão administrativa ativa</h2>
       <p class="muted">A área pública continua disponível para todos; as contas e históricos pessoais não são exibidos neste painel.</p>
+      <div class="settings">
+        <h2>Configurações</h2>
+        <label class="setting" for="pes-notifications">
+          <input id="pes-notifications" type="checkbox">
+          Notificar quando um arquivo PES for criado neste navegador
+        </label>
+        <p class="muted">A opção aparece somente para o administrador. Ela envia uma notificação do navegador quando qualquer usuário deste navegador criar um PES enquanto o acesso administrativo estiver ativo.</p>
+        <button id="enable-notifications" type="button">Permitir notificações do navegador</button>
+        <p id="notification-status" class="muted" role="status" aria-live="polite"></p>
+      </div>
       <button id="logout" type="button">Sair</button>
     </section>
   </main>
   <script>
     const $=selector=>document.querySelector(selector);
+    const NOTIFICATION_KEY='matriz_magica_admin_pes_notifications';
+    function notificationStatus(message){$('#notification-status').textContent=message;}
+    function loadNotificationSetting(){
+      $('#pes-notifications').checked=localStorage.getItem(NOTIFICATION_KEY)==='true';
+    }
+    async function requestNotificationPermission(){
+      if(!('Notification'in window))throw Error('Este navegador não oferece notificações.');
+      let permission=Notification.permission;
+      if(permission==='default')permission=await Notification.requestPermission();
+      if(permission!== 'granted')throw Error('A permissão de notificações foi negada. Ative-a nas configurações do navegador.');
+      notificationStatus('Notificações permitidas.');
+    }
     async function api(url,options={}){
       const response=await fetch(url,{...options,credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})}});
       const data=await response.json();
@@ -61,6 +86,7 @@
         const session=await api('/api/admin/session');
         $('#login-card').hidden=session.authenticated;
         $('#admin-card').hidden=!session.authenticated;
+        if(session.authenticated)loadNotificationSetting();
       }catch(error){$('#status').textContent=error.message;}
     }
     $('#login').addEventListener('click',async()=>{
@@ -71,6 +97,24 @@
         $('#password').value='';
         await checkSession();
       }catch(error){$('#status').textContent=error.message;}
+    });
+    $('#enable-notifications').addEventListener('click',async()=>{
+      try{await requestNotificationPermission();}
+      catch(error){notificationStatus(error.message);}
+    });
+    $('#pes-notifications').addEventListener('change',async()=>{
+      if($('#pes-notifications').checked){
+        try{await requestNotificationPermission();}
+        catch(error){
+          $('#pes-notifications').checked=false;
+          notificationStatus(error.message);
+          return;
+        }
+      }
+      localStorage.setItem(NOTIFICATION_KEY,$('#pes-notifications').checked?'true':'false');
+      notificationStatus($('#pes-notifications').checked
+        ? 'Notificação ativada para PES criados neste navegador.'
+        : 'Notificação desativada.');
     });
     $('#logout').addEventListener('click',async()=>{
       try{await api('/api/auth/logout',{method:'POST'});await checkSession();}
