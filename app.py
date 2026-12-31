@@ -75,6 +75,7 @@ def brand_logo():
 @app.get("/assets/{asset_name}")
 def decoration_asset(asset_name: str):
     allowed = {
+        "matriz-magica-theme-banner.jpg",
         "embroidery-needle.png",
         "embroidery-hoop.png",
         "embroidery-spool.png",
