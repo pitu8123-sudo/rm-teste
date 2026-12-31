@@ -6,7 +6,7 @@ databases:
 
 services:
   - type: web
-    name: matriz-magica
+    name: matriz-magica-vs-rm
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
