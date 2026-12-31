@@ -3,6 +3,11 @@
 __pycache__/
 *.py[cod]
 *.db
+app/build/
+.gradle/
+local.properties
+*.jks
+*.keystore
 *.db-shm
 *.db-wal
 .gradle/

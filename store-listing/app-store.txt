@@ -1,0 +1,25 @@
+NOME
+Matriz Mágica
+
+SUBTÍTULO
+IA, imagens e matrizes PES
+
+DESCRIÇÃO
+Matriz Mágica transforma ideias e imagens em matrizes PES para bordado.
+
+Crie uma ilustração com IA, escolha uma imagem da biblioteca e ajuste largura, altura, cores, espaçamento e contorno. O site público cria a prévia dos pontos e o arquivo PES para download ou compartilhamento.
+
+Recursos:
+• Geração por IA
+• Seleção de imagem da biblioteca
+• Conversão para PES
+• Ajuste de tamanho e cores
+• Compartilhamento/salvamento do PES
+
+A digitalização automática é experimental. Confira a prévia e o PES em software de bordado e teste em retalho com entretela.
+
+PALAVRAS-CHAVE
+bordado,PES,matriz,IA,imagem,brother,digitalização
+
+POLÍTICA DE PRIVACIDADE
+https://matriz-magica-vs-rm.onrender.com/privacy

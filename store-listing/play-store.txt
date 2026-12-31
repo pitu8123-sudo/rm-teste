@@ -1,0 +1,24 @@
+NOME
+Matriz Mágica — Imagens e PES
+
+DESCRIÇÃO CURTA
+Crie ilustrações com IA, converta imagens em bordados PES e baixe a matriz.
+
+DESCRIÇÃO COMPLETA
+Matriz Mágica transforma ideias e imagens em matrizes PES para bordado.
+
+Crie uma ilustração com IA, envie uma imagem da galeria ou use uma imagem existente. Ajuste largura, altura, quantidade de cores, espaçamento e contorno. O motor local gera uma prévia dos pontos e um arquivo PES para Brother PE560L e bastidores compatíveis.
+
+Recursos:
+• Geração de imagem por IA
+• Upload de PNG, JPG ou WEBP
+• Conversão automática para PES
+• Prévia dos pontos
+• Ajuste de tamanho, cores e espaçamento
+• App Android offline para conversão local
+• Histórico opcional por conta
+
+A digitalização automática é experimental. Confira a prévia e o PES em software de bordado e teste em retalho com entretela antes do uso final.
+
+POLÍTICA DE PRIVACIDADE
+https://matriz-magica-vs-rm.onrender.com/privacy

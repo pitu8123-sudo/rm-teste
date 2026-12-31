@@ -62,6 +62,11 @@ def admin_page():
     return FileResponse("admin.html")
 
 
+@app.get("/privacy")
+def privacy_page():
+    return FileResponse("privacy.html")
+
+
 @app.get("/health")
 def health():
     return {"ok": True, "app": "Matriz Mágica", "version": VERSION}
