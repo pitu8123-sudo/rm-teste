@@ -55,6 +55,10 @@
     .slogan{font-family:Georgia,serif;font-style:italic;font-size:clamp(30px,3vw,47px);line-height:1.12;text-align:center;margin:30px 0 15px;transform:rotate(-4deg)}.slogan b{color:var(--gold);display:block}
     .threads{display:flex;align-items:end;justify-content:center;gap:10px;margin-top:18px}.spool{height:125px;width:43px;border-radius:13px 13px 9px 9px;box-shadow:inset 7px 0 8px #ffffff44,inset -7px 0 8px #0005,0 8px 10px #0006;position:relative}.spool:nth-child(1){background:repeating-linear-gradient(0deg,#6b19a5,#8f37cb 3px,#55107f 5px);transform:rotate(-5deg)}.spool:nth-child(2){background:repeating-linear-gradient(0deg,#0876c6,#2599e4 3px,#07518c 5px);height:143px}.spool:nth-child(3){background:repeating-linear-gradient(0deg,#d72d79,#f05b9b 3px,#a81756 5px);height:135px}.spool:nth-child(4){background:repeating-linear-gradient(0deg,#e9a900,#ffd23e 3px,#b87900 5px);transform:rotate(5deg)}
     .creations{margin-top:17px;background:linear-gradient(120deg,#fff,#f2e8fa);border:1px solid #dfc9f0;border-radius:20px;padding:17px 22px;display:flex;align-items:center;gap:14px;box-shadow:0 5px 16px #38124e12}.creations .copy{flex:1}.creations h2{margin:0;font-size:20px}.creations p{margin:2px 0 0;color:#6f6378;font-size:14px}
+    .app-download{margin-top:17px;background:linear-gradient(120deg,#4b176b,#210d35);border:2px solid #9d49dc;border-radius:20px;padding:20px;color:#fff;box-shadow:0 7px 20px #38124e33}
+    .app-download h2{margin:0 0 5px;font-size:21px}.app-download p{margin:0 0 14px;color:#f2dffa}.app-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .app-actions a{display:inline-block;border-radius:999px;padding:12px 18px;font-weight:750;text-decoration:none}
+    .app-actions .apk{background:#f5c84b;color:#2b1537}.app-actions .store{border:1px solid #d28cff;color:#fff;background:#6f20b5}
     footer{margin-top:20px;background:radial-gradient(ellipse at 20% 50%,#4b176b,#210d35 70%);border-top:3px solid #9d49dc;text-align:center;padding:20px 15px 24px;color:#f8efff}.footer-logo{width:min(90%,560px);max-height:100px;object-fit:contain;display:block;margin:0 auto 8px}.footer p{margin:0;color:#f5d27a;font-style:italic;font-size:16px}
     [hidden]{display:none!important}
     @media(max-width:850px){.head-inner{display:block;text-align:center}.brand{width:min(100%,760px);max-height:145px;margin:auto}.head-inner nav{justify-content:center;margin:8px auto 0}.layout{grid-template-columns:1fr}.side{min-height:350px}.upload-preview{grid-template-columns:1fr 1fr}.work{padding:19px}}
@@ -164,6 +168,14 @@
       </aside>
     </div>
     <section class="creations" id="criations"><span style="font-size:30px;color:#7021b5">▣</span><div class="copy"><h2>Minhas Criações</h2><p>Seu histórico é privado e só aparece quando você entra na conta.</p></div><a href="/account" style="border:1px solid #d0bde0;background:#f4eafb;color:#4d1b73;border-radius:999px;padding:12px 17px;font-weight:750;text-decoration:none">◷　Ver conta</a></section>
+    <section class="app-download" id="baixar-app">
+      <h2>Baixe o app Android offline</h2>
+      <p>Instale o APK diretamente ou procure o app na Google Play. O APK funciona offline para converter imagens em PES.</p>
+      <div class="app-actions">
+        <a class="apk" href="https://github.com/pitu8123-sudo/rm-teste/releases/download/v1.1.0-offline/app-release.apk" download>⬇ Baixar APK</a>
+        <a class="store" href="https://play.google.com/store/search?q=Matriz%20M%C3%A1gica&amp;c=apps" target="_blank" rel="noopener">▶ Ver na Play Store</a>
+      </div>
+    </section>
   </main>
   <footer><p>Sua criatividade sem limites!</p><p style="margin-top:7px">Erika, mentora por trás do projeto</p></footer>
   <script>
