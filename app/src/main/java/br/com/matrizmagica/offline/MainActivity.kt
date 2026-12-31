@@ -21,11 +21,18 @@ class MainActivity : ComponentActivity() {
     private val siteHost = "matriz-magica-vs-rm.onrender.com"
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingPesBase64: String? = null
 
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         val callback = filePathCallback
         filePathCallback = null
         callback?.onReceiveValue(uri?.let { arrayOf(it) })
+    }
+
+    private val savePes = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val base64Data = pendingPesBase64
+        pendingPesBase64 = null
+        if (uri != null && base64Data != null) savePesTo(uri, base64Data)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -112,7 +119,8 @@ class MainActivity : ComponentActivity() {
     inner class AndroidBridge {
         @JavascriptInterface
         fun downloadPes(base64Data: String) {
-            shareFile(base64Data, "matriz-magica.pes", "application/octet-stream")
+            pendingPesBase64 = base64Data
+            savePes.launch("matriz-magica.pes")
         }
 
         @JavascriptInterface
@@ -139,6 +147,19 @@ class MainActivity : ComponentActivity() {
                 } catch (_: Exception) {
                     // The WebView remains usable if Android cannot open the share sheet.
                 }
+            }
+
+        }
+    }
+
+    private fun savePesTo(uri: Uri, base64Data: String) {
+        runOnUiThread {
+            try {
+                contentResolver.openOutputStream(uri)?.use { output ->
+                    output.write(Base64.decode(base64Data, Base64.DEFAULT))
+                }
+            } catch (_: Exception) {
+                // The Android file chooser already selected the destination.
             }
         }
     }
