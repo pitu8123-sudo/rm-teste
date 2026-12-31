@@ -2,7 +2,7 @@ import os
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -30,6 +30,7 @@ class User(Base):
     email_lookup: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True)
     email_encrypted: Mapped[str | None] = mapped_column(Text, nullable=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )
@@ -65,6 +66,20 @@ class Generation(Base):
 
 
 Base.metadata.create_all(engine)
+
+
+def ensure_user_admin_column():
+    columns = {column["name"] for column in inspect(engine).get_columns("users")}
+    if "is_admin" in columns:
+        return
+    default = "0" if engine.dialect.name == "sqlite" else "FALSE"
+    with engine.begin() as db:
+        db.execute(text(
+            f"ALTER TABLE users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT {default}"
+        ))
+
+
+ensure_user_admin_column()
 
 
 @contextmanager

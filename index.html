@@ -59,10 +59,31 @@
     [hidden]{display:none!important}
     @media(max-width:850px){.head-inner{display:block;text-align:center}.brand{width:min(100%,760px);max-height:145px;margin:auto}.head-inner nav{justify-content:center;margin:8px auto 0}.layout{grid-template-columns:1fr}.side{min-height:350px}.upload-preview{grid-template-columns:1fr 1fr}.work{padding:19px}}
     @media(max-width:560px){main{padding:12px}.work{padding:15px}.upload-preview{grid-template-columns:1fr}.preview-wrap{min-height:140px}.preview{max-height:160px}.grid{grid-template-columns:1fr}.step{font-size:18px}.primary{font-size:21px}.side{min-height:320px}.creations{flex-wrap:wrap}.head-inner nav a{font-size:11px;min-width:67px}.brand{max-height:145px}.mascot-row img{width:46px;height:46px}}
-    @media(prefers-reduced-motion:reduce){.mascot-row img,:is(.top,nav a,.num,.upload,.filetag,.primary,button:not(.secondary),.side,.spool:nth-child(1),footer)::after{animation:none}}
+    .decorative-frame{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+    .decorative-frame img{position:absolute;object-fit:contain;filter:drop-shadow(0 4px 7px #17092355);opacity:.42}
+    .decorative-frame .edge-logo{width:92px;top:12px;left:14px}
+    .decorative-frame .edge-bear{width:62px;top:21%;right:16px;animation:float-right 5.4s ease-in-out infinite}
+    .decorative-frame .edge-rabbit{width:58px;bottom:20%;left:18px;animation:float-left 5.1s ease-in-out infinite}
+    .decorative-frame .edge-cat{width:60px;bottom:12px;right:15px;animation:float-right 4.8s ease-in-out infinite}
+    .decorative-frame .edge-hoop{width:68px;top:42%;left:14px}
+    .decorative-frame .edge-needle{width:74px;top:14%;right:17px;transform:rotate(18deg)}
+    .decorative-frame .edge-spool{width:55px;bottom:18px;left:20px}
+    @media(max-width:850px){.decorative-frame .edge-logo,.decorative-frame .edge-needle{display:none}.decorative-frame img{opacity:.28}.decorative-frame .edge-bear{width:48px}.decorative-frame .edge-rabbit,.decorative-frame .edge-cat{width:46px}.decorative-frame .edge-hoop{width:52px}.decorative-frame .edge-spool{width:42px}}
+    @media(prefers-reduced-motion:reduce){.mascot-row img,.decorative-frame img,:is(.top,nav a,.num,.upload,.filetag,.primary,button:not(.secondary),.side,.spool:nth-child(1),footer)::after{animation:none}}
+    .theme-banner{display:block;width:100%;height:auto;max-height:310px;object-fit:cover;object-position:center;border-bottom:3px solid #9d49dc}
   </style>
 </head>
 <body>
+  <img class="theme-banner" src="/assets/matriz-magica-theme-banner.jpg" alt="Matriz Mágica — Bordados Encantados">
+  <div class="decorative-frame" aria-hidden="true">
+    <img class="edge-logo" src="/assets/logo-matriz-magica.png" alt="">
+    <img class="edge-bear" src="/assets/stitch-bear.svg" alt="">
+    <img class="edge-rabbit" src="/assets/stitch-rabbit.svg" alt="">
+    <img class="edge-cat" src="/assets/stitch-cat.svg" alt="">
+    <img class="edge-hoop" src="/assets/embroidery-hoop.png" alt="">
+    <img class="edge-needle" src="/assets/embroidery-needle.png" alt="">
+    <img class="edge-spool" src="/assets/embroidery-spool.png" alt="">
+  </div>
   <header class="top">
     <div class="head-inner">
       <img class="brand" src="/assets/logo-matriz-magica.png" alt="Matriz Mágica">

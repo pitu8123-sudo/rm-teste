@@ -178,6 +178,48 @@ def _create_session(user_id=None, is_admin=False):
     return token
 
 
+def _ensure_admin_user():
+    configured_username = os.getenv("ADMIN_USERNAME", "")
+    password_hash = os.getenv("ADMIN_PASSWORD_HASH", "")
+    if not configured_username or not password_hash:
+        return
+    try:
+        username = normalize_username(configured_username)
+    except ValueError as exc:
+        raise RuntimeError("ADMIN_USERNAME inválido.") from exc
+    lookup = username_lookup(username)
+    with connection() as db:
+        existing = db.execute(
+            text("SELECT id FROM users WHERE username_lookup = :lookup"),
+            {"lookup": lookup},
+        ).mappings().first()
+        if existing:
+            db.execute(
+                text(
+                    "UPDATE users SET username_encrypted = :encrypted, password_hash = :password_hash, "
+                    "is_admin = TRUE WHERE id = :id"
+                ),
+                {
+                    "encrypted": encrypt_private_value(username),
+                    "password_hash": password_hash,
+                    "id": existing["id"],
+                },
+            )
+        else:
+            db.execute(
+                text(
+                    "INSERT INTO users (username_lookup, username_encrypted, password_hash, is_admin, created_at) "
+                    "VALUES (:lookup, :encrypted, :password_hash, TRUE, :created_at)"
+                ),
+                {
+                    "lookup": lookup,
+                    "encrypted": encrypt_private_value(username),
+                    "password_hash": password_hash,
+                    "created_at": datetime.now(timezone.utc),
+                },
+            )
+
+
 def _set_session_cookie(response, token):
     response.set_cookie(
         AUTH_COOKIE,
@@ -250,7 +292,7 @@ def login_account(payload: dict, request: Request, response: Response):
     with connection() as db:
         user = db.execute(
             text(
-                "SELECT id, username_encrypted, password_hash FROM users "
+                "SELECT id, username_encrypted, password_hash, is_admin FROM users "
                 "WHERE username_lookup = :username_lookup"
             ),
             {"username_lookup": lookup},
@@ -258,7 +300,7 @@ def login_account(payload: dict, request: Request, response: Response):
     if not user or not verify_password(password, user["password_hash"] if user else _DUMMY_PASSWORD_HASH):
         raise HTTPException(401, "Usuário ou senha inválidos.")
     LOGIN_ATTEMPTS.pop(key, None)
-    token = _create_session(user_id=user["id"])
+    token = _create_session(user_id=user["id"], is_admin=bool(user["is_admin"]))
     username = decrypt_private_value(user["username_encrypted"])
     if payload.get("client_type") == "mobile":
         return {
@@ -297,11 +339,11 @@ def logout_account(request: Request, response: Response):
 @app.get("/api/auth/session")
 def account_session(request: Request):
     session = _get_session(request)
-    if not session or session["is_admin"] or not session["user_id"]:
+    if not session or not session["user_id"]:
         return {"authenticated": False}
     with connection() as db:
         user = db.execute(
-            text("SELECT username_encrypted FROM users WHERE id = :user_id"),
+            text("SELECT username_encrypted, is_admin FROM users WHERE id = :user_id"),
             {"user_id": session["user_id"]},
         ).mappings().first()
     if not user:
@@ -309,6 +351,7 @@ def account_session(request: Request):
     return {
         "authenticated": True,
         "username": decrypt_private_value(user["username_encrypted"]),
+        "is_admin": bool(user["is_admin"]),
     }
 
 
@@ -352,6 +395,9 @@ def admin_login(payload: dict, request: Request, response: Response):
 def admin_session(request: Request):
     session = _get_session(request)
     return {"authenticated": bool(session and session["is_admin"])}
+
+
+_ensure_admin_user()
 
 
 def _local_embroidery_illustration(prompt):
