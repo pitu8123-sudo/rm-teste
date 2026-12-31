@@ -1,3 +1,9 @@
+databases:
+  - name: matriz-magica-db
+    databaseName: matriz_magica
+    user: matriz_magica
+    plan: free
+
 services:
   - type: web
     name: matriz-magica
@@ -11,12 +17,18 @@ services:
       - key: APP_SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: matriz-magica-db
+          property: connectionString
       - key: ADMIN_USERNAME
         value: admin
       - key: ADMIN_PASSWORD_HASH
         sync: false
       - key: OPENAI_API_KEY
-        sync: false
+        value: ""
       - key: OPENAI_IMAGE_MODEL
         value: gpt-image-1
+      - key: HUGGINGFACE_API_KEY
+        value: ""
+      - key: STABILITY_API_KEY
+        value: ""

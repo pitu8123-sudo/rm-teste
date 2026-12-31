@@ -87,7 +87,7 @@
       <label for="prompt">Descreva o que deseja bordar</label>
       <textarea id="prompt" maxlength="1000" placeholder="Ex.: Uma gatinha astronauta, traços simples, cores vivas"></textarea>
       <button id="create-image" class="primary" type="button">Criar imagem com IA</button>
-      <p class="note">Com chave OpenAI configurada, usa geração por IA em nuvem. Sem chave, cria uma ilustração local segura baseada no texto, sem cobrança ou conexão externa. Você também pode enviar uma imagem sua na etapa abaixo.</p>
+      <p class="note">Tenta Hugging Face, Pollinations, Craiyon, Stability AI e OpenAI, nessa ordem, usando fallback automático. Provedores com chave exigem a variável correspondente no servidor. Se todos falharem, cria uma ilustração local segura. A conversão para PES permanece local e determinística.</p>
     </section>
 
     <section class="card">
@@ -201,9 +201,11 @@
         const bytes=Uint8Array.from(atob(data.image),character=>character.charCodeAt(0));
         aiImage=new Blob([bytes],{type:data.content_type||'image/png'});
         setSelectedImage(aiImage,'imagem-matriz-magica-ia.png',true);
-        status.textContent=data.source==='openai'
-          ? 'Imagem criada pela IA. Ajuste os parâmetros e gere o PES.'
-          : 'Imagem ilustrativa criada no servidor. Ajuste os parâmetros e gere o PES.';
+        const providerNames={huggingface:'Hugging Face',pollinations:'Pollinations',craiyon:'Craiyon',stability:'Stability AI',openai:'OpenAI',local:'ilustração local'};
+        status.textContent=data.source==='local'
+         ? 'Imagem ilustrativa criada no servidor. Ajuste os parâmetros e gere o PES.'
+         : `Imagem criada por ${providerNames[data.source]||data.source}. Ajuste os parâmetros e gere o PES.`;
+        if(data.warning) status.textContent+=` ${data.warning}`;
       }catch(error){status.textContent='Falha ao criar a imagem: '+error.message;}
       finally{button.disabled=false;button.textContent='Criar imagem com IA';}
     });

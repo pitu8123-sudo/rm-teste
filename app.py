@@ -2,11 +2,13 @@ import base64
 import binascii
 import io
 import json
+import logging
 import os
 import random
 import secrets
 import math
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -42,6 +44,7 @@ LOGIN_ATTEMPTS = {}
 SIGNUP_ATTEMPTS = {}
 AI_ATTEMPTS = {}
 _DUMMY_PASSWORD_HASH = "$scrypt$16384$8$1$MDEyMzQ1Njc4OWFiY2RlZg$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+LOGGER = logging.getLogger(__name__)
 
 
 @app.get("/")
@@ -437,21 +440,135 @@ def _local_embroidery_illustration(prompt):
     return png.getvalue()
 
 
-def _openai_image(prompt):
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        return _local_embroidery_illustration(prompt)
-    model = os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-1")
-    prompt_for_embroidery = (
+def _normalize_generated_image(image_data):
+    try:
+        with Image.open(io.BytesIO(image_data)) as image:
+            image.load()
+            if image.width * image.height > MAX_PIXELS:
+                raise RuntimeError("A IA retornou uma imagem com resolução não permitida.")
+            png = io.BytesIO()
+            image.convert("RGBA").save(png, format="PNG")
+            return png.getvalue()
+    except (OSError, ValueError) as exc:
+        raise RuntimeError("O provedor retornou uma imagem inválida.") from exc
+
+
+def _embroidery_prompt(prompt):
+    return (
         "Create one clean, centered illustration for machine embroidery. "
         "Use a plain white background, bold clear outlines, large connected color regions, "
         "up to 8 solid colors, no gradients, no text, no shadows, and no tiny details. "
         "The subject should be simple and readable when stitched in a 10 cm embroidery hoop. "
         f"User request: {prompt}"
     )
+
+
+def _request_image(request, provider_name):
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            return response.read()
+    except urllib.error.HTTPError as exc:
+        detail = exc.read(300).decode("utf-8", errors="replace")
+        exc.close()
+        raise RuntimeError(f"{provider_name} recusou a solicitação: {detail}") from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise RuntimeError(f"Não foi possível conectar ao {provider_name}.") from exc
+
+
+def _huggingface_image(prompt):
+    api_key = os.getenv("HUGGINGFACE_API_KEY")
+    if not api_key:
+        raise RuntimeError("HUGGINGFACE_API_KEY não configurada.")
+    model = os.getenv(
+        "HUGGINGFACE_IMAGE_MODEL",
+        "stabilityai/stable-diffusion-xl-base-1.0",
+    )
+    body = json.dumps({"inputs": _embroidery_prompt(prompt)}).encode()
+    request = urllib.request.Request(
+        f"https://router.huggingface.co/hf-inference/models/{model}",
+        data=body,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "Accept": "image/png",
+        },
+        method="POST",
+    )
+    return _normalize_generated_image(_request_image(request, "Hugging Face"))
+
+
+def _pollinations_image(prompt):
+    prompt_path = urllib.parse.quote(_embroidery_prompt(prompt), safe="")
+    seed = int.from_bytes(__import__("hashlib").sha256(prompt.encode()).digest()[:4], "big") % 2147483647
+    url = (
+        f"https://image.pollinations.ai/prompt/{prompt_path}"
+        f"?width=1024&height=1024&seed={seed}&nologo=true&enhance=false"
+    )
+    request = urllib.request.Request(url, headers={"User-Agent": "Matriz-Magica/1.2"})
+    return _normalize_generated_image(_request_image(request, "Pollinations"))
+
+
+def _craiyon_image(prompt):
+    body = json.dumps({
+        "prompt": _embroidery_prompt(prompt),
+        "token": None,
+        "version": "c4ue22_a",
+        "negative_prompt": "",
+    }).encode()
+    request = urllib.request.Request(
+        "https://api.craiyon.com/v3",
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "Matriz-Magica/1.2",
+        },
+        method="POST",
+    )
+    raw = _request_image(request, "Craiyon")
+    try:
+        result = json.loads(raw)
+        encoded = result["images"][0]
+        image_data = base64.b64decode(encoded, validate=True)
+    except (json.JSONDecodeError, KeyError, IndexError, TypeError, ValueError, binascii.Error) as exc:
+        raise RuntimeError("Craiyon retornou uma resposta inválida.") from exc
+    return _normalize_generated_image(image_data)
+
+
+def _stability_image(prompt):
+    api_key = os.getenv("STABILITY_API_KEY")
+    if not api_key:
+        raise RuntimeError("STABILITY_API_KEY não configurada.")
+    boundary = f"----matriz-magica-{secrets.token_hex(12)}"
+    fields = (
+        f"--{boundary}\r\n"
+        'Content-Disposition: form-data; name="prompt"\r\n\r\n'
+        f"{_embroidery_prompt(prompt)}\r\n"
+        f"--{boundary}\r\n"
+        'Content-Disposition: form-data; name="output_format"\r\n\r\n'
+        "png\r\n"
+        f"--{boundary}--\r\n"
+    ).encode()
+    request = urllib.request.Request(
+        "https://api.stability.ai/v2beta/stable-image/generate/core",
+        data=fields,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Accept": "image/*",
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+        },
+        method="POST",
+    )
+    return _normalize_generated_image(_request_image(request, "Stability AI"))
+
+
+def _openai_image(prompt):
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        raise RuntimeError("OPENAI_API_KEY não configurada.")
+    model = os.getenv("OPENAI_IMAGE_MODEL", "gpt-image-1")
     body = json.dumps({
         "model": model,
-        "prompt": prompt_for_embroidery,
+        "prompt": _embroidery_prompt(prompt),
         "size": "1024x1024",
         "quality": "medium",
         "n": 1,
@@ -465,15 +582,9 @@ def _openai_image(prompt):
         },
         method="POST",
     )
+    raw = _request_image(request, "OpenAI")
     try:
-        with urllib.request.urlopen(request, timeout=120) as response:
-            result = json.loads(response.read())
-    except urllib.error.HTTPError as exc:
-        exc.close()
-        raise HTTPException(502, "O provedor de IA recusou ou não conseguiu atender à solicitação.") from exc
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        raise HTTPException(502, "Não foi possível conectar ao serviço de geração por IA.") from exc
-    try:
+        result = json.loads(raw)
         image_item = result["data"][0]
         if image_item.get("b64_json"):
             image_data = base64.b64decode(image_item["b64_json"], validate=True)
@@ -482,15 +593,29 @@ def _openai_image(prompt):
                 image_data = image_response.read()
         else:
             raise KeyError("b64_json")
-        with Image.open(io.BytesIO(image_data)) as image:
-            image.load()
-            if image.width * image.height > MAX_PIXELS:
-                raise HTTPException(502, "A IA retornou uma imagem com resolução não permitida.")
-            png = io.BytesIO()
-            image.convert("RGBA").save(png, format="PNG")
-            return png.getvalue()
-    except (KeyError, IndexError, OSError, TypeError, ValueError, binascii.Error) as exc:
-        raise HTTPException(502, "A resposta da IA não continha uma imagem válida.") from exc
+        return _normalize_generated_image(image_data)
+    except (json.JSONDecodeError, KeyError, IndexError, OSError, TypeError, ValueError, binascii.Error) as exc:
+        raise RuntimeError("OpenAI retornou uma resposta inválida.") from exc
+
+
+def _generate_with_fallback(prompt):
+    providers = [
+        ("huggingface", _huggingface_image),
+        ("pollinations", _pollinations_image),
+        ("craiyon", _craiyon_image),
+        ("stability", _stability_image),
+        ("openai", _openai_image),
+    ]
+    failures = []
+    for source, provider in providers:
+        try:
+            return provider(prompt), source, None
+        except RuntimeError as exc:
+            failures.append(f"{source}: {exc}")
+            LOGGER.warning("Image provider %s failed: %s", source, exc)
+    warning = "Todos os provedores externos falharam; uma ilustração local segura foi usada."
+    LOGGER.warning("%s Failures: %s", warning, "; ".join(failures))
+    return _local_embroidery_illustration(prompt), "local", warning
 
 
 @app.post("/api/generate-image")
@@ -499,14 +624,14 @@ def generate_image(payload: dict, request: Request):
     if not isinstance(prompt, str) or not 5 <= len(prompt.strip()) <= 1000:
         raise HTTPException(400, "Descreva a imagem com 5 a 1000 caracteres.")
     _rate_limit(AI_ATTEMPTS, _client_ip(request), 5, timedelta(hours=1))
-    has_openai = bool(os.getenv("OPENAI_API_KEY"))
-    image = _openai_image(prompt.strip())
+    image, source, warning = _generate_with_fallback(prompt.strip())
     if len(image) > MAX_UPLOAD_BYTES:
         raise HTTPException(502, "A imagem gerada excedeu o limite de tamanho.")
     return {
         "image": base64.b64encode(image).decode(),
         "content_type": "image/png",
-        "source": "openai" if has_openai else "local",
+        "source": source,
+        "warning": warning,
     }
 
 
