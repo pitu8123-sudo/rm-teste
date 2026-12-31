@@ -82,6 +82,9 @@ def decoration_asset(asset_name: str):
         "stitch-bear.svg",
         "stitch-rabbit.svg",
         "stitch-cat.svg",
+        "stitch-bear.png",
+        "stitch-rabbit.png",
+        "stitch-cat.png",
     }
     if asset_name not in allowed:
         raise HTTPException(404, "Imagem decorativa não encontrada.")

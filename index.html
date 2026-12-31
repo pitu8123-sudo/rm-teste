@@ -35,7 +35,7 @@
     .preview-wrap{min-height:205px;display:flex;align-items:center;justify-content:center;background:#eee4f1;border:1px solid #d9c9df;border-radius:17px;overflow:hidden}
     .preview{width:100%;max-height:205px;object-fit:contain}.placeholder-art{padding:12px;text-align:center;color:#816f8b}.placeholder-art .stitch{font-size:64px;display:block}
     .mascot-row{display:flex;justify-content:center;gap:18px;padding:5px 12px;background:radial-gradient(ellipse at center,#542079,#210d35 78%);border-bottom:2px solid #9d49dc}
-    .mascot-row img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 5px #10071c88);animation:float-left 4.8s ease-in-out infinite}
+    .mascot-row img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 3px 6px #10071caa);animation:float-left 4.8s ease-in-out infinite}
     .mascot-row img:nth-child(2){animation:float-right 5.4s ease-in-out infinite}
     .mascot-row img:nth-child(3){animation:float-left 5.1s ease-in-out infinite}
     @keyframes float-left{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-12px) rotate(6deg)}}
@@ -58,16 +58,16 @@
     footer{margin-top:20px;background:radial-gradient(ellipse at 20% 50%,#4b176b,#210d35 70%);border-top:3px solid #9d49dc;text-align:center;padding:20px 15px 24px;color:#f8efff}.footer-logo{width:min(90%,560px);max-height:100px;object-fit:contain;display:block;margin:0 auto 8px}.footer p{margin:0;color:#f5d27a;font-style:italic;font-size:16px}
     [hidden]{display:none!important}
     @media(max-width:850px){.head-inner{display:block;text-align:center}.brand{width:min(100%,760px);max-height:145px;margin:auto}.head-inner nav{justify-content:center;margin:8px auto 0}.layout{grid-template-columns:1fr}.side{min-height:350px}.upload-preview{grid-template-columns:1fr 1fr}.work{padding:19px}}
-    @media(max-width:560px){main{padding:12px}.work{padding:15px}.upload-preview{grid-template-columns:1fr}.preview-wrap{min-height:140px}.preview{max-height:160px}.grid{grid-template-columns:1fr}.step{font-size:18px}.primary{font-size:21px}.side{min-height:320px}.creations{flex-wrap:wrap}.head-inner nav a{font-size:11px;min-width:67px}.brand{max-height:145px}.mascot-row img{width:46px;height:46px}}
+    @media(max-width:560px){main{padding:12px}.work{padding:15px}.upload-preview{grid-template-columns:1fr}.preview-wrap{min-height:140px}.preview{max-height:160px}.grid{grid-template-columns:1fr}.step{font-size:18px}.primary{font-size:21px}.side{min-height:320px}.creations{flex-wrap:wrap}.head-inner nav a{font-size:11px;min-width:67px}.brand{max-height:145px}.mascot-row img{width:54px;height:54px}}
     .decorative-frame{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
-    .decorative-frame img{position:absolute;object-fit:contain;filter:drop-shadow(0 4px 7px #17092355);opacity:.42}
-    .decorative-frame .edge-bear{width:62px;top:21%;right:16px;animation:float-right 5.4s ease-in-out infinite}
-    .decorative-frame .edge-rabbit{width:58px;bottom:20%;left:18px;animation:float-left 5.1s ease-in-out infinite}
-    .decorative-frame .edge-cat{width:60px;bottom:12px;right:15px;animation:float-right 4.8s ease-in-out infinite}
+    .decorative-frame img{position:absolute;object-fit:contain;filter:drop-shadow(0 4px 8px #17092399);opacity:.78}
+    .decorative-frame .edge-bear{width:78px;top:21%;right:16px;animation:float-right 5.4s ease-in-out infinite}
+    .decorative-frame .edge-rabbit{width:74px;bottom:20%;left:18px;animation:float-left 5.1s ease-in-out infinite}
+    .decorative-frame .edge-cat{width:76px;bottom:12px;right:15px;animation:float-right 4.8s ease-in-out infinite}
     .decorative-frame .edge-hoop{width:68px;top:42%;left:14px}
     .decorative-frame .edge-needle{width:74px;top:14%;right:17px;transform:rotate(18deg)}
     .decorative-frame .edge-spool{width:55px;bottom:18px;left:20px}
-    @media(max-width:850px){.decorative-frame .edge-needle{display:none}.decorative-frame img{opacity:.28}.decorative-frame .edge-bear{width:48px}.decorative-frame .edge-rabbit,.decorative-frame .edge-cat{width:46px}.decorative-frame .edge-hoop{width:52px}.decorative-frame .edge-spool{width:42px}}
+    @media(max-width:850px){.decorative-frame .edge-needle{display:none}.decorative-frame img{opacity:.68}.decorative-frame .edge-bear{width:58px}.decorative-frame .edge-rabbit,.decorative-frame .edge-cat{width:56px}.decorative-frame .edge-hoop{width:52px}.decorative-frame .edge-spool{width:42px}}
     @media(prefers-reduced-motion:reduce){.mascot-row img,.decorative-frame img,:is(.top,nav a,.num,.upload,.filetag,.primary,button:not(.secondary),.side,.spool:nth-child(1),footer)::after{animation:none}}
     .theme-banner{display:block;width:100%;height:auto;max-height:310px;object-fit:cover;object-position:center;border-bottom:3px solid #9d49dc}
   </style>
@@ -75,9 +75,9 @@
 <body>
   <img class="theme-banner" src="/assets/matriz-magica-theme-banner.jpg" alt="Matriz Mágica — Bordados Encantados">
   <div class="decorative-frame" aria-hidden="true">
-    <img class="edge-bear" src="/assets/stitch-bear.svg" alt="">
-    <img class="edge-rabbit" src="/assets/stitch-rabbit.svg" alt="">
-    <img class="edge-cat" src="/assets/stitch-cat.svg" alt="">
+    <img class="edge-bear" src="/assets/stitch-bear.png" alt="">
+    <img class="edge-rabbit" src="/assets/stitch-rabbit.png" alt="">
+    <img class="edge-cat" src="/assets/stitch-cat.png" alt="">
     <img class="edge-hoop" src="/assets/embroidery-hoop.png" alt="">
     <img class="edge-needle" src="/assets/embroidery-needle.png" alt="">
     <img class="edge-spool" src="/assets/embroidery-spool.png" alt="">
@@ -93,9 +93,9 @@
     </div>
   </header>
   <div class="mascot-row" aria-hidden="true">
-    <img src="/assets/stitch-bear.svg" alt="">
-    <img src="/assets/stitch-rabbit.svg" alt="">
-    <img src="/assets/stitch-cat.svg" alt="">
+    <img src="/assets/stitch-bear.png" alt="">
+    <img src="/assets/stitch-rabbit.png" alt="">
+    <img src="/assets/stitch-cat.png" alt="">
   </div>
   <main id="inicio">
     <div class="layout">
