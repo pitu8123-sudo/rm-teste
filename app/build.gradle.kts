@@ -1,7 +1,6 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    id("com.chaquo.python")
 }
 
 android {
@@ -12,9 +11,8 @@ android {
         applicationId = "br.com.matrizmagica.offline"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.1.0-offline"
-        ndk { abiFilters += listOf("arm64-v8a") }
+        versionCode = 2
+        versionName = "1.2.0-online"
     }
 
     compileOptions {
@@ -35,19 +33,6 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
-        }
-    }
-}
-
-chaquopy {
-    defaultConfig {
-        version = "3.10"
-        pip {
-            install("numpy")
-            install("Pillow")
-            install("pyembroidery")
-            install("opencv-python")
-            install("scikit-image")
         }
     }
 }

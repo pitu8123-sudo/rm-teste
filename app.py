@@ -72,6 +72,16 @@ def health():
     return {"ok": True, "app": "Matriz Mágica", "version": VERSION}
 
 
+@app.get("/manifest.webmanifest")
+def web_manifest():
+    return FileResponse("manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/service-worker.js")
+def service_worker():
+    return FileResponse("service-worker.js", media_type="application/javascript")
+
+
 @app.get("/assets/logo-matriz-magica.png")
 def brand_logo():
     return FileResponse("assets/logo-matriz-magica.png", media_type="image/png")
@@ -90,6 +100,8 @@ def decoration_asset(asset_name: str):
         "stitch-bear.png",
         "stitch-rabbit.png",
         "stitch-cat.png",
+        "pwa-icon-192.png",
+        "pwa-icon-512.png",
     }
     if asset_name not in allowed:
         raise HTTPException(404, "Imagem decorativa não encontrada.")

@@ -1,0 +1,25 @@
+{
+  "name": "Matriz Mágica",
+  "short_name": "Matriz Mágica",
+  "description": "Crie imagens com IA e converta para matrizes PES.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#170923",
+  "theme_color": "#542b72",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/pwa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
