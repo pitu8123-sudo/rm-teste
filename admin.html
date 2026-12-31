@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#542b72">
+  <link rel="icon" href="data:,">
+  <title>Admin · Matriz Mágica</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eee4f8,#faf7fd 45%,#e8d9f3);color:#20152c;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    header{background:radial-gradient(ellipse at 15% 50%,#542079 0,#2a1041 48%,#170923 100%);color:white;padding:18px;border-bottom:3px solid #9d49dc;box-shadow:0 7px 24px #38124e55}
+    .head,main{width:calc(100% - 24px);max-width:760px;margin:auto}
+    .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    h1{font-size:25px;margin:0}nav{display:flex;gap:8px;flex-wrap:wrap}
+    nav a{color:#f8efff;text-decoration:none;border:1px solid #75419a;border-radius:14px;padding:8px 13px;font-weight:700;background:#3b1857aa}
+    nav a:hover,nav a:focus-visible{background:linear-gradient(135deg,#8c27dc,#5b13a0);border-color:#d28cff}
+    main{padding:20px 0}.card{background:linear-gradient(145deg,#fff,#f4eafa);border:1px solid #dfc9f0;border-radius:23px;padding:22px;box-shadow:0 8px 24px #3c14521c}
+    h2{font-size:19px;margin:0 0 12px}label{display:block;font-size:14px;font-weight:650;margin:12px 0 5px}
+    input{width:100%;padding:11px;border:1px solid #d9cfdf;border-radius:9px;font:inherit}
+    button{background:#542b72;color:white;border:0;border-radius:10px;padding:12px 16px;font-weight:700;margin-top:14px;cursor:pointer}
+    .muted{font-size:13px;color:#766d7e}#status{min-height:24px;white-space:pre-wrap}
+    [hidden]{display:none!important}
+    @media(max-width:520px){.head{display:block}nav{margin-top:12px}}
+    :is(header,nav a,button){position:relative;isolation:isolate;overflow:hidden}
+    :is(header,nav a,button)::after{content:"";position:absolute;z-index:1;top:-60%;left:-75%;width:42%;height:220%;pointer-events:none;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#fff6,transparent);animation:purple-sheen 7s ease-in-out infinite}
+    @keyframes purple-sheen{0%,18%{left:-75%}78%,100%{left:145%}}
+    @media(prefers-reduced-motion:reduce){:is(header,nav a,button)::after{animation:none}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="head">
+      <h1>⚙️ Acesso administrativo</h1>
+      <nav aria-label="Navegação principal"><a href="/">← Página inicial</a><a href="/account">Minha conta</a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="card" id="login-card">
+      <h2>Entrar como administrador</h2>
+      <label for="username">Usuário</label><input id="username" autocomplete="username">
+      <label for="password">Senha</label><input id="password" type="password" autocomplete="current-password">
+      <button id="login" type="button">Entrar</button>
+      <p id="status" class="muted" role="status" aria-live="polite"></p>
+    </section>
+    <section class="card" id="admin-card" hidden>
+      <h2>Sessão administrativa ativa</h2>
+      <p class="muted">A área pública continua disponível para todos; as contas e históricos pessoais não são exibidos neste painel.</p>
+      <button id="logout" type="button">Sair</button>
+    </section>
+  </main>
+  <script>
+    const $=selector=>document.querySelector(selector);
+    async function api(url,options={}){
+      const response=await fetch(url,{...options,credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})}});
+      const data=await response.json();
+      if(!response.ok)throw Error(data.detail||'Não foi possível concluir a solicitação.');
+      return data;
+    }
+    async function checkSession(){
+      try{
+        const session=await api('/api/admin/session');
+        $('#login-card').hidden=session.authenticated;
+        $('#admin-card').hidden=!session.authenticated;
+      }catch(error){$('#status').textContent=error.message;}
+    }
+    $('#login').addEventListener('click',async()=>{
+      try{
+        await api('/api/admin/login',{method:'POST',body:JSON.stringify({
+          username:$('#username').value,password:$('#password').value
+        })});
+        $('#password').value='';
+        await checkSession();
+      }catch(error){$('#status').textContent=error.message;}
+    });
+    $('#logout').addEventListener('click',async()=>{
+      try{await api('/api/auth/logout',{method:'POST'});await checkSession();}
+      catch(error){$('#status').textContent=error.message;}
+    });
+    checkSession();
+  </script>
+</body>
+</html>

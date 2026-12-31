@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#542b72">
+  <link rel="icon" href="data:,">
+  <title>Conta · Matriz Mágica</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eee4f8,#faf7fd 45%,#e8d9f3);color:#20152c;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    header{background:radial-gradient(ellipse at 15% 50%,#542079 0,#2a1041 48%,#170923 100%);color:white;padding:18px;border-bottom:3px solid #9d49dc;box-shadow:0 7px 24px #38124e55}
+    .head,main{width:calc(100% - 24px);max-width:760px;margin:auto}
+    .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    h1{font-size:26px;margin:0}nav{display:flex;gap:8px;flex-wrap:wrap}
+    nav a{color:#f8efff;text-decoration:none;border:1px solid #75419a;border-radius:14px;padding:8px 13px;font-weight:700;background:#3b1857aa}
+    nav a:hover,nav a:focus-visible{background:linear-gradient(135deg,#8c27dc,#5b13a0);border-color:#d28cff}
+    main{padding:18px 0}.card{background:linear-gradient(145deg,#fff,#f4eafa);border:1px solid #dfc9f0;border-radius:23px;padding:22px;margin-bottom:14px;box-shadow:0 8px 24px #3c14521c}
+    h2{font-size:19px;margin:0 0 10px}p{color:#766d7e}
+    label{display:block;font-size:14px;font-weight:650;margin:12px 0 5px}
+    input{width:100%;border:1px solid #d9cfdf;border-radius:10px;padding:11px;font:inherit}
+    button{border:0;border-radius:11px;padding:12px 16px;background:#542b72;color:white;font:700 15px system-ui;cursor:pointer;margin-top:14px}
+    button.secondary{background:#eee5f2;color:#542b72}#status{min-height:24px;white-space:pre-wrap}
+    .muted{font-size:13px;color:#766d7e}[hidden]{display:none!important}
+    @media(max-width:520px){.head{display:block}nav{margin-top:12px}.card{padding:15px}}
+    :is(header,nav a,button:not(.secondary)){position:relative;isolation:isolate;overflow:hidden}
+    :is(header,nav a,button:not(.secondary))::after{content:"";position:absolute;z-index:1;top:-60%;left:-75%;width:42%;height:220%;pointer-events:none;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#fff6,transparent);animation:purple-sheen 7s ease-in-out infinite}
+    @keyframes purple-sheen{0%,18%{left:-75%}78%,100%{left:145%}}
+    @media(prefers-reduced-motion:reduce){:is(header,nav a,button:not(.secondary))::after{animation:none}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="head">
+      <h1>Minha conta</h1>
+      <nav aria-label="Navegação principal"><a href="/">← Página inicial</a><a href="/admin">Admin</a></nav>
+    </div>
+  </header>
+  <main>
+    <p>A conta é opcional: você pode gerar imagens e arquivos PES sem entrar. A conta serve para guardar seu histórico privado.</p>
+    <section class="card" id="forms">
+      <form id="login-form">
+        <h2>Entrar</h2>
+        <label for="login-username">Usuário</label>
+        <input id="login-username" autocomplete="username" minlength="3" maxlength="32" required>
+        <label for="login-password">Senha</label>
+        <input id="login-password" type="password" autocomplete="current-password" maxlength="128" required>
+        <button type="submit">Entrar</button>
+      </form>
+      <hr>
+      <form id="register-form">
+        <h2>Criar conta</h2>
+        <label for="register-username">Usuário</label>
+        <input id="register-username" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]+" required>
+        <p class="muted">Use de 3 a 32 letras, números, ponto, hífen ou sublinhado.</p>
+        <label for="register-password">Senha (mínimo 12 caracteres)</label>
+        <input id="register-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <label for="register-email">E-mail (opcional)</label>
+        <input id="register-email" type="email" autocomplete="email" maxlength="254">
+        <button type="submit">Criar conta</button>
+      </form>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="card" id="signed-in" hidden>
+      <h2>Conectado como <span id="current-username"></span></h2>
+      <p>Seu histórico de matrizes fica associado à sua conta e não é exibido para outros usuários.</p>
+      <button class="secondary" id="logout" type="button">Sair da conta</button>
+    </section>
+    <section class="card" id="history-card" hidden>
+      <h2>Meu histórico</h2>
+      <div id="history"></div>
+    </section>
+  </main>
+  <script>
+    const $=selector=>document.querySelector(selector);
+    async function api(url,options={}){
+      const response=await fetch(url,{...options,credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})}});
+      const data=await response.json();
+      if(!response.ok)throw Error(data.detail||'Não foi possível concluir a solicitação.');
+      return data;
+    }
+    function show(message){$('#status').textContent=message;}
+    async function loadHistory(){
+      try{
+        const rows=await api('/api/auth/history');
+        const target=$('#history');
+        target.replaceChildren();
+        if(!rows.length){target.textContent='Ainda não há matrizes no seu histórico.';return;}
+        for(const row of rows){
+          const item=document.createElement('p');
+          item.textContent=`${row.filename} · ${row.width_cm} × ${row.height_cm} cm · ${new Date(row.created_at).toLocaleString('pt-BR')}`;
+          target.append(item);
+        }
+      }catch(error){$('#history').textContent=error.message;}
+    }
+    async function checkSession(){
+      try{
+        const session=await api('/api/auth/session');
+        if(!session.authenticated)return;
+        $('#forms').hidden=true;
+        $('#signed-in').hidden=false;
+        $('#history-card').hidden=false;
+        $('#current-username').textContent=session.username;
+        await loadHistory();
+      }catch(error){show(error.message);}
+    }
+    $('#login-form').addEventListener('submit',async event=>{
+      event.preventDefault();
+      try{
+        await api('/api/auth/login',{method:'POST',body:JSON.stringify({
+          username:$('#login-username').value,
+          password:$('#login-password').value
+        })});
+        location.reload();
+      }catch(error){show(error.message);}
+    });
+    $('#register-form').addEventListener('submit',async event=>{
+      event.preventDefault();
+      try{
+        const result=await api('/api/auth/register',{method:'POST',body:JSON.stringify({
+          username:$('#register-username').value,
+          password:$('#register-password').value,
+          email:$('#register-email').value
+        })});
+        show(result.message+' Agora entre com seu usuário e senha.');
+      }catch(error){show(error.message);}
+    });
+    $('#logout').addEventListener('click',async()=>{
+      try{await api('/api/auth/logout',{method:'POST'});location.reload();}
+      catch(error){show(error.message);}
+    });
+    checkSession();
+  </script>
+</body>
+</html>

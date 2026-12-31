@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#542b72">
+  <link rel="icon" href="data:,">
+  <title>Matriz Mágica · Imagens e matrizes PES</title>
+  <style>
+    :root{--purple:#6f20b5;--deep:#210d35;--gold:#f5c84b;--ink:#20152c;--muted:#71647e;--line:#d9c8e8}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(135deg,#eee4f8,#faf7fd 45%,#e8d9f3);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+    .top{background:radial-gradient(ellipse at 15% 50%,#542079 0,#2a1041 48%,#170923 100%);border-bottom:3px solid #9d49dc;box-shadow:0 7px 24px #38124e55}
+    .head-inner{max-width:1500px;margin:auto;padding:10px 22px;display:flex;align-items:center;gap:22px}
+    .brand{width:min(68%,850px);height:auto;max-height:175px;object-fit:contain;display:block}
+    nav{display:flex;gap:7px;margin-left:auto}
+    nav a{color:#f8efff;text-decoration:none;min-width:86px;padding:12px 10px;border:1px solid #75419a66;border-radius:14px;text-align:center;font-weight:650;font-size:13px;background:#3b1857aa}
+    nav a:first-child,nav a:hover,nav a:focus-visible{background:linear-gradient(135deg,#8c27dc,#5b13a0);box-shadow:0 0 18px #c25cff88;border-color:#d28cff}
+    main{max-width:1500px;margin:0 auto;padding:18px 20px 22px}
+    .layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(270px,.82fr);gap:16px}
+    .work{background:linear-gradient(145deg,#fff,#f4eafa);border:1px solid #dfc9f0;border-radius:23px;padding:24px 26px;box-shadow:0 8px 24px #3c14521c}
+    .card{margin:0 0 18px}
+    h2.step{margin:0 0 15px;font-size:22px;display:flex;align-items:center;gap:12px}
+    .num{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#7d20c7,#4e0d91);color:white;font-size:22px;font-weight:850;box-shadow:0 4px 10px #6f20b544}
+    .muted,.note{color:var(--muted);font-size:13px;line-height:1.5}
+    label{display:block;font-size:14px;font-weight:750;margin-bottom:5px}
+    input,select,textarea{width:100%;border:2px solid #d5c4e3;border-radius:12px;padding:11px;background:white;color:var(--ink);font:inherit;outline:none}
+    textarea{min-height:82px;resize:vertical}
+    input:focus,select:focus,textarea:focus{border-color:#8c36cb;box-shadow:0 0 0 3px #8c36cb22}
+    input[type=checkbox]{width:auto;accent-color:#7021b5}
+    .upload-preview{display:grid;grid-template-columns:1.35fr .85fr;gap:18px;align-items:center}
+    .upload{min-height:205px;border:2px dashed #9a51d0;border-radius:18px;background:linear-gradient(135deg,#f8f0ff,#eee2fa);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;cursor:pointer;color:#3b1761}
+    .upload strong{font-size:19px}.upload small{color:#6e5a80;font-size:15px}.filetag{display:inline-block;margin-top:10px;border-radius:999px;padding:5px 17px;color:#fff;background:#7021b5;font-size:13px;font-weight:750}
+    .upload input{display:none}
+    .preview-wrap{min-height:205px;display:flex;align-items:center;justify-content:center;background:#eee4f1;border:1px solid #d9c9df;border-radius:17px;overflow:hidden}
+    .preview{width:100%;max-height:205px;object-fit:contain}.placeholder-art{padding:12px;text-align:center;color:#816f8b}.placeholder-art .stitch{font-size:64px;display:block}
+    .mascot-row{display:flex;justify-content:center;gap:18px;padding:5px 12px;background:radial-gradient(ellipse at center,#542079,#210d35 78%);border-bottom:2px solid #9d49dc}
+    .mascot-row img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 5px #10071c88);animation:float-left 4.8s ease-in-out infinite}
+    .mascot-row img:nth-child(2){animation:float-right 5.4s ease-in-out infinite}
+    .mascot-row img:nth-child(3){animation:float-left 5.1s ease-in-out infinite}
+    @keyframes float-left{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-12px) rotate(6deg)}}
+    @keyframes float-right{0%,100%{transform:translateY(0) rotate(7deg)}50%{transform:translateY(-15px) rotate(-5deg)}}
+    :is(.top,nav a,.num,.upload,.filetag,.primary,button:not(.secondary),.side,.spool:nth-child(1),footer){position:relative;isolation:isolate;overflow:hidden}
+    :is(.top,nav a,.num,.upload,.filetag,.primary,button:not(.secondary),.side,.spool:nth-child(1),footer)::after{content:"";position:absolute;z-index:1;top:-60%;left:-75%;width:28%;height:220%;pointer-events:none;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#fff2,transparent);animation:purple-sheen 7s ease-in-out infinite}
+    @keyframes purple-sheen{0%,18%{left:-75%}78%,100%{left:145%}}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    button{border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(135deg,#8d2bd2,#6415a8);color:white;font:750 15px system-ui,sans-serif;cursor:pointer}
+    button:hover:not(:disabled){filter:brightness(1.08)}button:disabled{opacity:.5;cursor:not-allowed}
+    .primary{width:100%;margin-top:12px;border:1px solid #b65cff;border-radius:16px;padding:17px 20px;background:radial-gradient(ellipse at center,#9a36e4,#6812ae 65%,#4d0a89);font-size:25px;font-weight:850;box-shadow:0 0 18px #9d39e966,inset 0 1px 8px #e4b5ff66}
+    .secondary{background:#eee5f2;color:#542b72;border:1px solid #d0bde0}
+    #status{min-height:24px;white-space:pre-wrap;font-size:13px}
+    .pill{display:inline-block;background:#f2e8f7;color:#542b72;padding:5px 9px;border-radius:99px;font-size:12px;font-weight:700}
+    .side{background:radial-gradient(ellipse at 20% 20%,#4b176b,#210d35 60%);border:2px solid #a64de4;border-radius:23px;padding:25px 24px;color:white;box-shadow:0 0 18px #9e36d755;display:flex;flex-direction:column;justify-content:space-between;min-height:100%}
+    .benefits{list-style:none;padding:0;margin:0;display:grid;gap:15px;font-size:18px}.benefits li:before{content:'✓';display:inline-grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#35c84b;color:white;font-weight:900;margin-right:12px}
+    .slogan{font-family:Georgia,serif;font-style:italic;font-size:clamp(30px,3vw,47px);line-height:1.12;text-align:center;margin:30px 0 15px;transform:rotate(-4deg)}.slogan b{color:var(--gold);display:block}
+    .threads{display:flex;align-items:end;justify-content:center;gap:10px;margin-top:18px}.spool{height:125px;width:43px;border-radius:13px 13px 9px 9px;box-shadow:inset 7px 0 8px #ffffff44,inset -7px 0 8px #0005,0 8px 10px #0006;position:relative}.spool:nth-child(1){background:repeating-linear-gradient(0deg,#6b19a5,#8f37cb 3px,#55107f 5px);transform:rotate(-5deg)}.spool:nth-child(2){background:repeating-linear-gradient(0deg,#0876c6,#2599e4 3px,#07518c 5px);height:143px}.spool:nth-child(3){background:repeating-linear-gradient(0deg,#d72d79,#f05b9b 3px,#a81756 5px);height:135px}.spool:nth-child(4){background:repeating-linear-gradient(0deg,#e9a900,#ffd23e 3px,#b87900 5px);transform:rotate(5deg)}
+    .creations{margin-top:17px;background:linear-gradient(120deg,#fff,#f2e8fa);border:1px solid #dfc9f0;border-radius:20px;padding:17px 22px;display:flex;align-items:center;gap:14px;box-shadow:0 5px 16px #38124e12}.creations .copy{flex:1}.creations h2{margin:0;font-size:20px}.creations p{margin:2px 0 0;color:#6f6378;font-size:14px}
+    footer{margin-top:20px;background:radial-gradient(ellipse at 20% 50%,#4b176b,#210d35 70%);border-top:3px solid #9d49dc;text-align:center;padding:20px 15px 24px;color:#f8efff}.footer-logo{width:min(90%,560px);max-height:100px;object-fit:contain;display:block;margin:0 auto 8px}.footer p{margin:0;color:#f5d27a;font-style:italic;font-size:16px}
+    [hidden]{display:none!important}
+    @media(max-width:850px){.head-inner{display:block;text-align:center}.brand{width:min(100%,760px);max-height:145px;margin:auto}.head-inner nav{justify-content:center;margin:8px auto 0}.layout{grid-template-columns:1fr}.side{min-height:350px}.upload-preview{grid-template-columns:1fr 1fr}.work{padding:19px}}
+    @media(max-width:560px){main{padding:12px}.work{padding:15px}.upload-preview{grid-template-columns:1fr}.preview-wrap{min-height:140px}.preview{max-height:160px}.grid{grid-template-columns:1fr}.step{font-size:18px}.primary{font-size:21px}.side{min-height:320px}.creations{flex-wrap:wrap}.head-inner nav a{font-size:11px;min-width:67px}.brand{max-height:145px}.mascot-row img{width:46px;height:46px}}
+    @media(prefers-reduced-motion:reduce){.mascot-row img,:is(.top,nav a,.num,.upload,.filetag,.primary,button:not(.secondary),.side,.spool:nth-child(1),footer)::after{animation:none}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="head-inner">
+      <img class="brand" src="/assets/logo-matriz-magica.png" alt="Matriz Mágica">
+      <nav aria-label="Navegação principal">
+        <a href="/"><span style="display:block;font-size:23px;margin-bottom:3px">⌂</span>Início</a>
+        <a href="/admin"><span style="display:block;font-size:23px;margin-bottom:3px">⚙</span>Configurações</a>
+        <a href="#criations"><span style="display:block;font-size:23px;margin-bottom:3px">◷</span>Histórico</a>
+        <a href="/account"><span style="display:block;font-size:23px;margin-bottom:3px">♙</span>Minha Conta</a>
+      </nav>
+    </div>
+  </header>
+  <div class="mascot-row" aria-hidden="true">
+    <img src="/assets/stitch-bear.svg" alt="">
+    <img src="/assets/stitch-rabbit.svg" alt="">
+    <img src="/assets/stitch-cat.svg" alt="">
+  </div>
+  <main id="inicio">
+    <div class="layout">
+      <section class="work">
+    <section class="card">
+      <h2 class="step"><span class="num">1</span>Criar desenho com inteligência artificial</h2>
+      <label for="prompt">Descreva o que deseja bordar</label>
+      <textarea id="prompt" maxlength="1000" placeholder="Ex.: Uma gatinha astronauta, traços simples, cores vivas"></textarea>
+      <button id="create-image" class="primary" type="button">Criar imagem com IA</button>
+      <p class="note">Com chave OpenAI configurada, usa geração por IA em nuvem. Sem chave, cria uma ilustração local segura baseada no texto, sem cobrança ou conexão externa. Você também pode enviar uma imagem sua na etapa abaixo.</p>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><span class="num">2</span>Escolha ou envie uma imagem</h2>
+      <label class="upload">📷 Enviar imagem ou ilustração
+        <br><span class="muted">PNG, JPG ou WEBP · até 12 MB</span>
+        <br><input id="file" type="file" accept="image/png,image/jpeg,image/webp">
+      </label>
+      <img id="preview" class="preview" alt="Prévia da imagem escolhida" hidden>
+      <p id="image-info" class="muted">Prefira ilustrações nítidas, com áreas de cor bem definidas. O fundo externo pode ser removido automaticamente.</p>
+      <button id="download-image" class="secondary" type="button" hidden>Baixar imagem criada pela IA</button>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><span class="num">3</span>Ajustes da matriz</h2>
+      <div class="grid">
+        <div><label for="w">Largura (cm)</label><input id="w" type="number" min="1" max="10" step=".1" value="10"></div>
+        <div><label for="h">Altura (cm)</label><input id="h" type="number" min="1" max="10" step=".1" value="10"></div>
+        <div><label for="c">Cores</label><select id="c"><option>2</option><option>4</option><option>6</option><option selected>7</option><option>8</option><option>10</option><option>12</option><option>16</option></select></div>
+        <div><label for="d">Densidade do preenchimento</label><select id="d"><option value=".50">Mais aberto</option><option value=".40" selected>Equilibrado</option><option value=".35">Mais fechado</option></select></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input id="o" type="checkbox" checked>Contornar os detalhes</label>
+      <p class="note">O tamanho é o máximo; o desenho mantém a proporção original. É possível gerar sem criar conta.</p>
+      <button id="go" class="primary" disabled>Gerar matriz PES</button>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><span class="num">4</span>Prévia do bordado e arquivo PES</h2>
+      <p id="status" class="muted" role="status" aria-live="polite">Crie ou envie uma imagem para começar.</p>
+      <div id="result" hidden>
+        <p class="note">Simulação dos pontos reais do PES sobre tecido. A aparência na peça depende da linha, do tecido, da entretela e da máquina.</p>
+        <img id="stitches" class="preview" alt="Simulação nítida dos pontos PES em tecido">
+        <p id="features" class="note"></p>
+        <p id="stats"></p>
+        <ol id="threads"></ol>
+        <button id="download" class="primary" type="button">Baixar arquivo PES</button>
+      </div>
+      <span class="pill">Brother PES · bastidor até 10 × 10 cm</span>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><span class="num">✓</span>Conta e histórico privado</h2>
+      <p class="note">Você pode usar o gerador sem conta. Se criar uma conta, o histórico de matrizes fica associado somente ao seu usuário. O e-mail é opcional.</p>
+      <p id="account-status" class="muted">Modo visitante: a geração funciona sem login.</p>
+    </section>
+
+    <section class="card">
+      <h2>Sobre esta versão</h2>
+      <p class="note">A digitalização automática é experimental: confira a prévia e o PES em software de bordado e teste em retalho com entretela antes de usar na peça final. A IA cria uma ilustração; o motor de pontos converte a imagem para o formato PES.</p>
+    </section>
+      </section>
+      <aside class="side">
+        <ul class="benefits"><li>Alta qualidade</li><li>Conversão precisa</li><li>PES para bordar</li><li>IA e envio de imagem</li></ul>
+        <div class="slogan">Sua criatividade <b>sem limites!</b></div>
+        <div class="threads" aria-label="Carretéis de linhas"><i class="spool"></i><i class="spool"></i><i class="spool"></i><i class="spool"></i></div>
+      </aside>
+    </div>
+    <section class="creations" id="criations"><span style="font-size:30px;color:#7021b5">▣</span><div class="copy"><h2>Minhas Criações</h2><p>Seu histórico é privado e só aparece quando você entra na conta.</p></div><a href="/account" style="border:1px solid #d0bde0;background:#f4eafb;color:#4d1b73;border-radius:999px;padding:12px 17px;font-weight:750;text-decoration:none">◷　Ver conta</a></section>
+  </main>
+  <footer><img class="footer-logo" src="/assets/logo-matriz-magica.png" alt="Matriz Mágica"><p>Sua criatividade sem limites!</p><p style="margin-top:7px">Erika, mentora por trás do projeto</p></footer>
+  <script>
+    const $=selector=>document.querySelector(selector);
+    const file=$('#file'),preview=$('#preview'),go=$('#go'),status=$('#status'),result=$('#result');
+    let selected=null,pes=null,aiImage=null,previewUrl=null;
+
+    function setSelectedImage(blob,name,fromAi=false){
+      selected=blob;
+      if(previewUrl)URL.revokeObjectURL(previewUrl);
+      previewUrl=URL.createObjectURL(blob);
+      preview.src=previewUrl;
+      preview.hidden=false;
+      $('#image-info').textContent=name+' · '+Math.ceil(blob.size/1024)+' KB';
+      $('#download-image').hidden=!fromAi;
+      go.disabled=false;
+      result.hidden=true;
+      status.textContent=fromAi?'Imagem criada. Ajuste os parâmetros e gere o PES.':'Imagem pronta para digitalização.';
+    }
+
+    file.addEventListener('change',()=>{
+      const image=file.files&&file.files[0];
+      if(!image)return;
+      if(!['image/png','image/jpeg','image/webp'].includes(image.type)){
+        status.textContent='Selecione uma imagem PNG, JPG ou WEBP.';
+        file.value='';
+        return;
+      }
+      if(image.size>12*1024*1024){
+        status.textContent='A imagem deve ter no máximo 12 MB.';
+        file.value='';
+        return;
+      }
+      aiImage=null;
+      setSelectedImage(image,image.name,false);
+    });
+
+    $('#create-image').addEventListener('click',async()=>{
+      const prompt=$('#prompt').value.trim();
+      if(prompt.length<5){status.textContent='Descreva a imagem com pelo menos 5 caracteres.';return;}
+      const button=$('#create-image');
+      button.disabled=true;
+      button.textContent='Criando imagem...';
+      status.textContent='A IA está criando sua ilustração. Isso pode levar alguns instantes.';
+      try{
+        const response=await fetch('/api/generate-image',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({prompt})
+        });
+        const data=await response.json();
+        if(!response.ok)throw Error(data.detail||'Não foi possível criar a imagem.');
+        const bytes=Uint8Array.from(atob(data.image),character=>character.charCodeAt(0));
+        aiImage=new Blob([bytes],{type:data.content_type||'image/png'});
+        setSelectedImage(aiImage,'imagem-matriz-magica-ia.png',true);
+        status.textContent=data.source==='openai'
+          ? 'Imagem criada pela IA. Ajuste os parâmetros e gere o PES.'
+          : 'Imagem ilustrativa criada no servidor. Ajuste os parâmetros e gere o PES.';
+      }catch(error){status.textContent='Falha ao criar a imagem: '+error.message;}
+      finally{button.disabled=false;button.textContent='Criar imagem com IA';}
+    });
+
+    $('#download-image').addEventListener('click',()=>{
+      if(!aiImage)return;
+      const url=URL.createObjectURL(aiImage),anchor=document.createElement('a');
+      anchor.href=url;anchor.download='imagem-matriz-magica-ia.png';
+      document.body.appendChild(anchor);anchor.click();anchor.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),3000);
+    });
+
+    go.addEventListener('click',async()=>{
+      if(!selected)return;
+      const width=Number($('#w').value),height=Number($('#h').value);
+      if(width<1||height<1||width>10||height>10){status.textContent='Use medidas entre 1 e 10 cm.';return;}
+      const form=new FormData();
+      form.append('image',selected,selected.name||'imagem.png');
+      form.append('width_cm',width);
+      form.append('height_cm',height);
+      form.append('colors',$('#c').value);
+      form.append('row_spacing_mm',$('#d').value);
+      form.append('outline',$('#o').checked);
+      go.disabled=true;
+      go.textContent='Digitalizando...';
+      result.hidden=true;
+      status.textContent='Criando os pontos... O processamento pode levar alguns instantes.';
+      try{
+        const response=await fetch('/api/digitize',{method:'POST',body:form});
+        const data=await response.json();
+        if(!response.ok||!data.pes)throw Error(typeof data.detail==='string'?data.detail:'Falha ao gerar PES.');
+        pes=Uint8Array.from(atob(data.pes),character=>character.charCodeAt(0));
+        $('#stitches').src='data:image/png;base64,'+data.preview;
+        const features=data.features||{};
+        const applied=[
+          features.underlay_stitches>0?'Base de sustentação':'Base de sustentação indisponível para esta forma',
+          features.satin_stitches>0?'Ponto cetim nos traços':'Ponto cetim não detectado nesta imagem',
+          features.pull_compensated_regions>0?'Compensação de repuxo':'Compensação de repuxo não aplicada',
+          features.tie_off_stitches>0?'Arremates':'Arremates não detectados',
+          features.trims>0?'Cortes de linha':'Sem cortes de linha'
+        ];
+        $('#features').textContent=applied.join(' · ');
+        $('#stats').textContent=(data.width_mm/10).toFixed(1)+' × '+(data.height_mm/10).toFixed(1)+' cm · '+data.stitches+' pontos · '+data.trims+' cortes · cerca de '+data.minutes+' min';
+        $('#threads').replaceChildren(...data.threads.map(thread=>{
+          const item=document.createElement('li'),swatch=document.createElement('span');
+          swatch.style.cssText='display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;border:1px solid #999;background:'+thread.hex;
+          item.append(swatch,thread.name);
+          return item;
+        }));
+        result.hidden=false;
+        status.textContent='Matriz PES pronta. Confira a prévia antes de baixar.';
+      }catch(error){status.textContent='Não foi possível gerar: '+error.message;}
+      finally{go.disabled=!selected;go.textContent='Gerar matriz PES';}
+    });
+
+    $('#download').addEventListener('click',()=>{
+      if(!pes)return;
+      const url=URL.createObjectURL(new Blob([pes],{type:'application/octet-stream'}));
+      const anchor=document.createElement('a');
+      anchor.href=url;anchor.download='matriz-magica.pes';
+      document.body.appendChild(anchor);anchor.click();anchor.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),3000);
+    });
+
+    fetch('/api/auth/session').then(response=>response.json()).then(session=>{
+      if(session.authenticated)$('#account-status').textContent='Conectado como '+session.username+'. Seu histórico é privado.';
+    }).catch(()=>{$('#account-status').textContent='A geração continua disponível no modo visitante.';});
+  </script>
+</body>
+</html>
