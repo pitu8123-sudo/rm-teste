@@ -164,8 +164,8 @@
     <section class="card">
       <h2 class="step" data-i18n="step3"><span class="num">3</span>Ajustes da matriz</h2>
       <div class="grid">
-        <div><label for="w">Largura (cm)</label><input id="w" type="number" min="1" max="10" step=".1" value="10"></div>
-        <div><label for="h">Altura (cm)</label><input id="h" type="number" min="1" max="10" step=".1" value="10"></div>
+        <div><label for="w">Largura (cm)</label><input id="w" type="number" min="0" max="100" step=".1" value="10"></div>
+        <div><label for="h">Altura (cm)</label><input id="h" type="number" min="0" max="100" step=".1" value="10"></div>
         <div><label for="c">Cores</label><select id="c"><option>2</option><option>4</option><option>6</option><option selected>7</option><option>8</option><option>10</option><option>12</option><option>16</option></select></div>
         <div><label for="d">Densidade do preenchimento</label><select id="d"><option value=".50">Mais aberto</option><option value=".40" selected>Equilibrado</option><option value=".35">Mais fechado</option></select></div>
       </div>
@@ -195,7 +195,7 @@
         <button type="button" class="secondary" id="clear-manual">Limpar bordas desenhadas</button>
         <span class="muted">Desenhe sobre a imagem. As linhas serão usadas como bordas do PES.</span>
       </div>
-      <p class="note">O tamanho é o máximo; o desenho mantém a proporção original. É possível gerar sem criar conta.</p>
+      <p class="note">0 cm significa tamanho vazio e usa 10 cm automaticamente. Até 100 cm é permitido; confirme que sua máquina/bastidor suporta o tamanho antes de bordar.</p>
       <button id="go" class="primary" disabled data-i18n="generate_pes">Gerar matriz PES</button>
     </section>
 
@@ -210,7 +210,7 @@
         <ol id="threads"></ol>
         <button id="download" class="primary" type="button" data-i18n="download_pes">Baixar arquivo PES</button>
       </div>
-      <span class="pill">Brother PES · bastidor até 10 × 10 cm</span>
+      <span class="pill">Brother PES · tamanho 0–100 cm · confirme o bastidor da máquina</span>
     </section>
 
     <section class="card">
@@ -428,7 +428,7 @@
     go.addEventListener('click',async()=>{
       if(!selected)return;
       const width=Number($('#w').value),height=Number($('#h').value);
-      if(width<1||height<1||width>10||height>10){status.textContent='Use medidas entre 1 e 10 cm.';return;}
+      if(width<0||height<0||width>100||height>100){status.textContent='Use medidas entre 0 e 100 cm.';return;}
       const form=new FormData();
       form.append('image',selected,selected.name||'imagem.png');
       form.append('width_cm',width);

@@ -725,8 +725,10 @@ def digitize(
     manual_strokes: str = Form(""),
     background_color: str = Form("#ffffff"),
 ):
-    if not (1 <= width_cm <= 10 and 1 <= height_cm <= 10):
-        raise HTTPException(400, "Use dimensões entre 1 e 10 cm.")
+    if not (0 <= width_cm <= 100 and 0 <= height_cm <= 100):
+        raise HTTPException(400, "Use dimensões entre 0 e 100 cm.")
+    width_cm = 10.0 if width_cm == 0 else width_cm
+    height_cm = 10.0 if height_cm == 0 else height_cm
     if not 2 <= colors <= 16:
         raise HTTPException(400, "Escolha de 2 a 16 cores.")
     if not 0.30 <= row_spacing_mm <= 0.70:

@@ -10,7 +10,8 @@ from skimage.color import deltaE_ciede2000
 from skimage.morphology import skeletonize
 
 PPM = 10                    # pixels por milímetro
-HOOP_MM = 100.0             # bastidor 10 x 10 cm (PE560L)
+HOOP_MM = 1000.0            # permite PES até 100 cm; máquina/bastidor pode ser menor
+INTERNAL_MM = 100.0         # processamento interno limitado; coordenadas são ampliadas no final
 FILL_STITCH = 3.0 * PPM     # comprimento do ponto de preenchimento
 RUN_STITCH = 2.2 * PPM
 PULL = 0.2 * PPM            # compensação de repuxo (cada ponta)
@@ -89,12 +90,15 @@ def prepare(img, width_mm, height_mm, background_color="#ffffff"):
 
     h, w = fg.shape
     # folga para a compensação de repuxo não sair do bastidor
-    scale = min((width_mm - 1) * PPM / w, (height_mm - 1) * PPM / h)
+    margin = 1.0 if width_mm > 1.0 and height_mm > 1.0 else 0.0
+    scale = min((width_mm - margin) * PPM / w, (height_mm - margin) * PPM / h)
+    if width_mm >= INTERNAL_MM and height_mm >= INTERNAL_MM:
+        scale = min(scale, 128 / w, 128 / h)
     size = (max(1, round(w * scale)), max(1, round(h * scale)))
     interp = cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC
     rgb = cv2.resize(rgb, size, interpolation=interp)
     fg = cv2.resize(fg.astype(np.uint8) * 255, size, interpolation=cv2.INTER_LINEAR) > 127
-    pad = 10
+    pad = 10 if width_mm >= 10 and height_mm >= 10 else 2
     rgb = cv2.copyMakeBorder(rgb, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
     fg = np.pad(fg, pad)
     return rgb, fg
@@ -477,8 +481,12 @@ def digitize(
     outline_color=None, outline_width="medium", manual_strokes=None,
     background_color="#ffffff"
 ):
+    target_width_mm = width_cm * 10
+    target_height_mm = height_cm * 10
+    internal_width_mm = min(target_width_mm, INTERNAL_MM)
+    internal_height_mm = min(target_height_mm, INTERNAL_MM)
     rgb, fg = prepare(
-        img, min(width_cm * 10, HOOP_MM), min(height_cm * 10, HOOP_MM),
+        img, internal_width_mm, internal_height_mm,
         background_color
     )
     labels, threads = segment(rgb, fg, color_count)
@@ -571,18 +579,18 @@ def digitize(
                 tangent /= np.maximum(np.linalg.norm(tangent, axis=1, keepdims=True), 1e-6)
                 normal = np.c_[-tangent[:, 1], tangent[:, 0]]
                 side = np.where(np.arange(len(r)) % 2, 1, -1)[:, None]
-                width_factor = {"fine": .65, "medium": 1.0, "thick": 1.55}.get(outline_width, 1.0)
-                satin = r + normal * side * ((1.0 * PPM + PULL) * width_factor)
-                satin_start = sewer.stitch_count
-                sewer.path(satin, SATIN_MAX + 2 * PULL)
-                sewer.features["satin_stitches"] += sewer.stitch_count - satin_start
-                sewer.features["pull_compensated_regions"] += 1
+                passes = {"fine": 1, "medium": 3, "thick": 5}.get(outline_width, 3)
+                line = r
+                for i in range(1, passes):
+                    next_pass = r[::-1][1:] if i % 2 else r[1:]
+                    line = np.vstack([line, next_pass])
+                sewer.path(line, RUN_STITCH)
+                sewer.features["underlay_stitches"] += sewer.stitch_count - underlay_start
     if manual_strokes:
         manual_thread = pe.EmbThread()
         manual_thread.set_hex_color(outline_color or "#2b1537")
         sewer.pattern.add_thread(manual_thread)
         sewer.pattern.add_stitch_absolute(pe.COLOR_CHANGE, 0, 0)
-        width_factor = {"fine": .65, "medium": 1.0, "thick": 1.55}.get(outline_width, 1.0)
         last_manual_point = None
         last_manual_dir = None
         for stroke in manual_strokes:
@@ -598,15 +606,13 @@ def digitize(
             if len(points) < 2:
                 continue
             points = np.asarray(points)
-            tangent = np.gradient(points, axis=0)
-            tangent /= np.maximum(np.linalg.norm(tangent, axis=1, keepdims=True), 1e-6)
-            normal = np.c_[-tangent[:, 1], tangent[:, 0]]
-            offsets = [0.0]
-            if width_factor > .8:
-                offsets.extend([-1.2 * PPM * width_factor, 1.2 * PPM * width_factor])
-            for offset in offsets:
-                for point in points + normal * offset:
-                    sewer.pattern.add_stitch_absolute(pe.STITCH, float(point[0]), float(point[1]))
+            passes = {"fine": 1, "medium": 3, "thick": 5}.get(outline_width, 3)
+            line = points
+            for i in range(1, passes):
+                next_pass = points[::-1][1:] if i % 2 else points[1:]
+                line = np.vstack([line, next_pass])
+            for point in line:
+                sewer.pattern.add_stitch_absolute(pe.STITCH, float(point[0]), float(point[1]))
             last_manual_point = points[-1]
             last_manual_dir = (points[-2], points[-1])
         if last_manual_point is not None:
@@ -617,6 +623,14 @@ def digitize(
         raise ValueError("Não foi possível gerar pontos. Tente outra ilustração.")
     sewer._add(pe.END, (0, 0))
     sewer.pattern.move_center_to_origin()
+    x0, y0, x1, y1 = sewer.pattern.bounds()
+    current_width = max(1.0, x1 - x0)
+    current_height = max(1.0, y1 - y0)
+    scale_x = target_width_mm * PPM / current_width
+    scale_y = target_height_mm * PPM / current_height
+    for stitch in sewer.pattern.stitches:
+        stitch[0] *= scale_x
+        stitch[1] *= scale_y
     sewer.features["trims"] = sum(
         1 for stitch in sewer.pattern.stitches
         if (stitch[2] & pe.COMMAND_MASK) == pe.TRIM
@@ -629,7 +643,9 @@ def digitize(
 def render(pattern):
     """Render machine stitches as raised thread on a subtle woven fabric."""
     x0, y0, x1, y1 = pattern.bounds()
-    k, m = 1.5, 36
+    width, height = x1 - x0, y1 - y0
+    k = min(1.5, 1600 / max(width, height, 1))
+    m = 36
     height = max(1, int((y1 - y0) * k) + 2 * m)
     width = max(1, int((x1 - x0) * k) + 2 * m)
 
