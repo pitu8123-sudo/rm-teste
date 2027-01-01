@@ -523,7 +523,7 @@ def _normalize_generated_image(image_data):
                 raise RuntimeError("A IA retornou uma imagem com resolução não permitida.")
             png = io.BytesIO()
             image.convert("RGBA").save(png, format="PNG")
-            return _apply_embroidery_texture(_convert_wireframe_to_satin(png.getvalue()))
+            return png.getvalue()
     except (OSError, ValueError) as exc:
         raise RuntimeError("O provedor retornou uma imagem inválida.") from exc
 
@@ -779,10 +779,6 @@ def _openai_image(prompt):
 
 def _generate_with_fallback(prompt):
     providers = [
-        ("huggingface", _huggingface_image),
-        ("pollinations", _pollinations_image),
-        ("craiyon", _craiyon_image),
-        ("stability", _stability_image),
         ("openai", _openai_image),
     ]
     failures = []
@@ -794,8 +790,7 @@ def _generate_with_fallback(prompt):
             LOGGER.warning("Image provider %s failed: %s", source, exc)
     warning = "Todos os provedores externos falharam; uma ilustração local segura foi usada."
     LOGGER.warning("%s Failures: %s", warning, "; ".join(failures))
-    local = _apply_embroidery_texture(_local_embroidery_illustration(prompt))
-    return local, "local", warning
+    return _local_embroidery_illustration(prompt), "local", warning
 
 
 @app.post("/api/generate-image")
