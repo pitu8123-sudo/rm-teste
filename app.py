@@ -530,20 +530,17 @@ def _normalize_generated_image(image_data):
 def _embroidery_prompt(prompt):
     return (
         "Create one clean, centered illustration for realistic machine embroidery. "
-        "The entire illustration, including every fill area, must appear as a real embroidered "
-        "patch with dense satin-stitch texture, visible thread sheen, directional stitch lines, "
-        "raised thread texture and realistic highlights. Use a full filled cartoon/illustration "
-        "subject with solid color regions and bold embroidered outlines. Do not create a flat "
-        "digital illustration, wireframe, PES blueprint, stitch map, grid, transparent drawing, "
-        "line drawing, sketch, 3D wireframe or technical diagram. "
         "Use a plain white background, large connected color regions, up to 8 solid colors, "
         "no gradients, no text, no shadows, no tiny details, no extra border, no frame, "
-        "no rectangular outline, no line around the outside edge of the image, no black background, "
-        "no dark fabric background, and no "
+        "no rectangular outline, no line around the outside edge of the image, and no "
         "decorative border around the subject. The subject should fill the frame naturally "
         "and be readable when stitched in a 10 cm hoop. Use dense satin-stitch texture, "
         "real embroidery thread sheen, visible stitch direction and realistic thread highlights. "
         "Do not draw a second outline around the whole image. "
+        "Use the visual style of the full filled cartoon embroidery reference 76LJWOt: "
+        "bold dark embroidered outlines, solid color regions, clear readable silhouette, "
+        "cartoon proportions, full subject, and no wireframe, PES blueprint, stitch map, "
+        "grid, technical diagram, 3D wireframe, transparent drawing, sketch or flat technical preview. "
         f"User request: {prompt}"
     )
 
@@ -619,15 +616,9 @@ def _huggingface_image(prompt):
 def _pollinations_image(prompt):
     prompt_path = urllib.parse.quote(_embroidery_prompt(prompt), safe="")
     seed = int.from_bytes(__import__("hashlib").sha256(prompt.encode()).digest()[:4], "big") % 2147483647
-    negative_prompt = (
-        "wireframe,PES blueprint,stitch map,grid,technical diagram,black background,"
-        "dark fabric background,transparent drawing,line drawing,sketch,3D wireframe,"
-        "flat digital illustration,extra border,frame,rectangular outline"
-    )
     url = (
         f"https://image.pollinations.ai/prompt/{prompt_path}"
         f"?width=1024&height=1024&seed={seed}&nologo=true&enhance=false"
-        f"&negative_prompt={urllib.parse.quote(negative_prompt, safe='')}"
     )
     request = urllib.request.Request(url, headers={"User-Agent": "Matriz-Magica/1.2"})
     return _normalize_generated_image(_request_image(request, "Pollinations"))
