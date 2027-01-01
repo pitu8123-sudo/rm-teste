@@ -684,9 +684,14 @@ def _huggingface_image(prompt):
 def _pollinations_image(prompt):
     prompt_path = urllib.parse.quote(_embroidery_prompt(prompt), safe="")
     seed = int.from_bytes(__import__("hashlib").sha256(prompt.encode()).digest()[:4], "big") % 2147483647
+    reference_url = (
+        "https://cdn.discordapp.com/attachments/1135711567070105701/"
+        "1588606126759346269/image.png"
+    )
     url = (
         f"https://image.pollinations.ai/prompt/{prompt_path}"
         f"?width=1024&height=1024&seed={seed}&nologo=true&enhance=false"
+        f"&image={urllib.parse.quote(reference_url, safe='')}"
     )
     request = urllib.request.Request(url, headers={"User-Agent": "Matriz-Magica/1.2"})
     return _normalize_generated_image(_request_image(request, "Pollinations"))
@@ -784,11 +789,7 @@ def _openai_image(prompt):
 
 def _generate_with_fallback(prompt):
     providers = [
-        ("openai", _openai_image),
         ("pollinations", _pollinations_image),
-        ("huggingface", _huggingface_image),
-        ("craiyon", _craiyon_image),
-        ("stability", _stability_image),
     ]
     failures = []
     for source, provider in providers:
@@ -797,7 +798,7 @@ def _generate_with_fallback(prompt):
         except RuntimeError as exc:
             failures.append(f"{source}: {exc}")
             LOGGER.warning("Image provider %s failed: %s", source, exc)
-    warning = "Todos os provedores externos falharam; uma ilustração local segura foi usada."
+    warning = "Pollinations falhou; uma ilustração local segura foi usada."
     LOGGER.warning("%s Failures: %s", warning, "; ".join(failures))
     local = _apply_embroidery_texture(_local_embroidery_illustration(prompt))
     return local, "local", warning
