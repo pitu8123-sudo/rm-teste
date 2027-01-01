@@ -38,6 +38,7 @@
     .upload strong{font-size:19px}.upload small{color:#6e5a80;font-size:15px}.filetag{display:inline-block;margin-top:10px;border-radius:999px;padding:5px 17px;color:#fff;background:#7021b5;font-size:13px;font-weight:750}
     .upload input{display:none}
     .preview-wrap{min-height:205px;display:flex;align-items:center;justify-content:center;background:#eee4f1;border:1px solid #d9c9df;border-radius:17px;overflow:hidden}
+    .preview-wrap.stitch-texture{position:relative}.preview-wrap.stitch-texture::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:multiply;background:repeating-linear-gradient(32deg,#ffffff 0 2px,#6b4c79 2px 3px,#ffffff 3px 5px);background-size:7px 7px}
     .preview{width:100%;max-height:205px;object-fit:contain}.placeholder-art{padding:12px;text-align:center;color:#816f8b}.placeholder-art .stitch{font-size:64px;display:block}
     .mascot-row{display:flex;justify-content:center;gap:18px;padding:5px 12px;background:radial-gradient(ellipse at center,#542079,#210d35 78%);border-bottom:2px solid #9d49dc}
     .mascot-row img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 3px 6px #10071caa);animation:float-left 4.8s ease-in-out infinite}
@@ -142,6 +143,20 @@
         <div><label for="d">Densidade do preenchimento</label><select id="d"><option value=".50">Mais aberto</option><option value=".40" selected>Equilibrado</option><option value=".35">Mais fechado</option></select></div>
       </div>
       <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input id="o" type="checkbox" checked>Contornar os detalhes</label>
+      <label for="outline-mode">Contorno do bordado</label>
+      <select id="outline-mode">
+        <option value="automatic" selected>Automático — cores diversas, como bordado real</option>
+        <option value="custom">Usar uma cor escolhida</option>
+      </select>
+      <label for="outline-color">Cor escolhida para o contorno</label>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input id="outline-color" type="color" value="#2b1537" style="width:52px;height:42px;padding:3px">
+        <button type="button" class="secondary outline-swatch" data-color="#2b1537" style="background:#2b1537;width:34px;height:34px;padding:0;border-radius:8px" aria-label="Contorno preto"></button>
+        <button type="button" class="secondary outline-swatch" data-color="#f5c84b" style="background:#f5c84b;width:34px;height:34px;padding:0;border-radius:8px" aria-label="Contorno dourado"></button>
+        <button type="button" class="secondary outline-swatch" data-color="#8d2bd2" style="background:#8d2bd2;width:34px;height:34px;padding:0;border-radius:8px" aria-label="Contorno roxo"></button>
+        <button type="button" class="secondary outline-swatch" data-color="#e84b8a" style="background:#e84b8a;width:34px;height:34px;padding:0;border-radius:8px" aria-label="Contorno rosa"></button>
+        <button type="button" class="secondary outline-swatch" data-color="#ffffff" style="background:#ffffff;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #ccc" aria-label="Contorno branco"></button>
+      </div>
       <p class="note">O tamanho é o máximo; o desenho mantém a proporção original. É possível gerar sem criar conta.</p>
       <button id="go" class="primary" disabled>Gerar matriz PES</button>
     </section>
@@ -228,6 +243,7 @@
 
     function setSelectedImage(blob,name,fromAi=false){
       selected=blob;
+      preview.closest('.preview-wrap')?.classList.add('stitch-texture');
       if(previewUrl)URL.revokeObjectURL(previewUrl);
       previewUrl=URL.createObjectURL(blob);
       preview.src=previewUrl;
@@ -307,6 +323,7 @@
       form.append('colors',$('#c').value);
       form.append('row_spacing_mm',$('#d').value);
       form.append('outline',$('#o').checked);
+      form.append('outline_color',$('#o').checked&&$('#outline-mode').value==='custom'?$('#outline-color').value:'');
       go.disabled=true;
       go.textContent='Digitalizando...';
       result.hidden=true;
@@ -338,6 +355,13 @@
         void notifyAdminPesReady();
       }catch(error){status.textContent='Não foi possível gerar: '+error.message;}
       finally{go.disabled=!selected;go.textContent='Gerar matriz PES';}
+    });
+
+    document.querySelectorAll('.outline-swatch').forEach(button=>{
+      button.addEventListener('click',()=>{
+        $('#outline-mode').value='custom';
+        $('#outline-color').value=button.dataset.color;
+      });
     });
 
     $('#download').addEventListener('click',()=>{

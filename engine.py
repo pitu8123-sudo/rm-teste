@@ -438,7 +438,7 @@ def outline_thread(rgb, path, threads):
     return threads[int(np.argmin(((table - target) ** 2).sum(axis=1)))]
 
 
-def digitize(img, width_cm, height_cm, color_count, spacing_mm, outline=True):
+def digitize(img, width_cm, height_cm, color_count, spacing_mm, outline=True, outline_color=None):
     rgb, fg = prepare(img, min(width_cm * 10, HOOP_MM), min(height_cm * 10, HOOP_MM))
     labels, threads = segment(rgb, fg, color_count)
     spacing = spacing_mm * PPM
@@ -499,8 +499,13 @@ def digitize(img, width_cm, height_cm, color_count, spacing_mm, outline=True):
         for _, _, mask in lines:
             skip |= cv2.dilate(mask, _disk(1.0)) > 0
         groups = {}
+        selected_thread = None
+        if outline_color:
+            selected_thread = pe.EmbThread()
+            selected_thread.set_hex_color(outline_color)
+            threads.append(selected_thread)
         for path in line_art(rgb, fg, skip):
-            t = outline_thread(rgb, path, threads)
+            t = selected_thread or outline_thread(rgb, path, threads)
             groups.setdefault(t.hex_color(), (t, []))[1].append(path)
         total = lambda t: t.get_red() + t.get_green() + t.get_blue()
         for t, paths in sorted(groups.values(), key=lambda g: -total(g[0])):

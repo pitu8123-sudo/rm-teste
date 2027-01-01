@@ -527,10 +527,14 @@ def _normalize_generated_image(image_data):
 
 def _embroidery_prompt(prompt):
     return (
-        "Create one clean, centered illustration for machine embroidery. "
-        "Use a plain white background, bold clear outlines, large connected color regions, "
-        "up to 8 solid colors, no gradients, no text, no shadows, and no tiny details. "
-        "The subject should be simple and readable when stitched in a 10 cm embroidery hoop. "
+        "Create one clean, centered illustration for realistic machine embroidery. "
+        "Use a plain white background, large connected color regions, up to 8 solid colors, "
+        "no gradients, no text, no shadows, no tiny details, no extra border, no frame, "
+        "no rectangular outline, no line around the outside edge of the image, and no "
+        "decorative border around the subject. The subject should fill the frame naturally "
+        "and be readable when stitched in a 10 cm hoop. Use dense satin-stitch texture, "
+        "real embroidery thread sheen, visible stitch direction and realistic thread highlights. "
+        "Do not draw a second outline around the whole image. "
         f"User request: {prompt}"
     )
 
@@ -716,6 +720,7 @@ def digitize(
     colors: int = Form(7),
     row_spacing_mm: float = Form(0.40),
     outline: bool = Form(True),
+    outline_color: str = Form(""),
 ):
     if not (1 <= width_cm <= 10 and 1 <= height_cm <= 10):
         raise HTTPException(400, "Use dimensões entre 1 e 10 cm.")
@@ -730,7 +735,16 @@ def digitize(
         img = Image.open(io.BytesIO(raw))
         if img.width * img.height > MAX_PIXELS:
             raise HTTPException(413, "A resolução da imagem é muito alta.")
-        pattern = engine.digitize(img, width_cm, height_cm, colors, row_spacing_mm, outline)
+        selected_outline = (
+            outline_color
+            if outline_color.startswith("#")
+            and len(outline_color) == 7
+            and all(char in "0123456789abcdefABCDEF" for char in outline_color[1:])
+            else None
+        )
+        pattern = engine.digitize(
+            img, width_cm, height_cm, colors, row_spacing_mm, outline, selected_outline
+        )
         out = io.BytesIO()
         pyembroidery.write_pes(pattern, out)
         pes_data = out.getvalue()
