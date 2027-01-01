@@ -210,7 +210,7 @@
         <span class="muted">Desenhe sobre a imagem. As linhas serão usadas como bordas do PES.</span>
       </div>
       <p class="note">0 cm significa tamanho vazio e usa 10 cm automaticamente. Até 100 cm é permitido; confirme que sua máquina/bastidor suporta o tamanho antes de bordar.</p>
-      <button id="go" class="primary" disabled data-i18n="generate_pes">Gerar matriz PES</button>
+      <button id="go" class="primary" disabled data-i18n="generate_pes">Gerar matriz Mágica · ponto satin</button>
     </section>
 
     <section class="card">
@@ -288,7 +288,7 @@
         language_label:'Idioma',step1:'1 Criar desenho com inteligência artificial',prompt_label:'Descreva o que deseja bordar',
         create_image:'Criar imagem com IA',step2:'2 Escolha ou envie uma imagem',step3:'3 Ajustes da matriz',
         outline_details:'Contornar os detalhes',outline_mode_label:'Contorno do bordado',outline_auto:'Automático — cores diversas, como bordado real',
-        outline_custom:'Usar uma cor escolhida',outline_color_label:'Cor escolhida para o contorno',generate_pes:'Gerar matriz PES',
+        outline_custom:'Usar uma cor escolhida',outline_color_label:'Cor escolhida para o contorno',generate_pes:'Gerar matriz Mágica · ponto satin',
         step4:'4 Prévia do bordado e arquivo PES',download_pes:'Baixar arquivo PES',account_card:'✓ Conta e histórico privado',
         about_title:'Sobre esta versão',app_title:'Baixe ou instale o app',
         app_description:'Android: instale o APK online ou procure na Google Play. iPhone/iPad: abra pelo navegador e coloque o app na Tela de Início.',
@@ -298,7 +298,7 @@
         language_label:'Language',step1:'1 Create a drawing with artificial intelligence',prompt_label:'Describe what you want to embroider',
         create_image:'Create image with AI',step2:'2 Choose or upload an image',step3:'3 Matrix adjustments',
         outline_details:'Outline details',outline_mode_label:'Embroidery outline',outline_auto:'Automatic — varied colors, like real embroidery',
-        outline_custom:'Use a chosen color',outline_color_label:'Chosen outline color',generate_pes:'Generate PES matrix',
+        outline_custom:'Use a chosen color',outline_color_label:'Chosen outline color',generate_pes:'Generate Magic satin-stitch matrix',
         step4:'4 Embroidery preview and PES file',download_pes:'Download PES file',account_card:'✓ Account and private history',
         about_title:'About this version',app_title:'Download or install the app',
         app_description:'Android: install the online APK or search Google Play. iPhone/iPad: open in the browser and add the app to the Home Screen.',
@@ -308,7 +308,7 @@
         language_label:'Idioma',step1:'1 Crear dibujo con inteligencia artificial',prompt_label:'Describe lo que deseas bordar',
         create_image:'Crear imagen con IA',step2:'2 Elegir o enviar una imagen',step3:'3 Ajustes de la matriz',
         outline_details:'Contornear detalles',outline_mode_label:'Contorno del bordado',outline_auto:'Automático — colores diversos, como bordado real',
-        outline_custom:'Usar un color elegido',outline_color_label:'Color elegido para el contorno',generate_pes:'Generar matriz PES',
+        outline_custom:'Usar un color elegido',outline_color_label:'Color elegido para el contorno',generate_pes:'Generar matriz Mágica · punto satin',
         step4:'4 Vista previa del bordado y archivo PES',download_pes:'Descargar archivo PES',account_card:'✓ Cuenta e historial privado',
         about_title:'Acerca de esta versión',app_title:'Descargar o instalar la app',
         app_description:'Android: instala el APK online o busca en Google Play. iPhone/iPad: abre en el navegador y agrega la app a la Pantalla de Inicio.',
@@ -335,12 +335,10 @@
       button.addEventListener('click',()=>{
         $('#image-background').value=button.dataset.color;
         preview.closest('.preview-wrap').style.setProperty('--preview-background',button.dataset.color);
-        scheduleRegenerate();
       });
     });
     $('#image-background').addEventListener('change',()=>{
       preview.closest('.preview-wrap').style.setProperty('--preview-background',$('#image-background').value);
-      scheduleRegenerate();
     });
     function bytesToBase64(bytes){
       let binary='';
@@ -502,7 +500,7 @@
         status.textContent='Matriz PES pronta. Confira a prévia antes de baixar.';
         void notifyAdminPesReady();
       }catch(error){status.textContent='Não foi possível gerar: '+error.message;}
-      finally{go.disabled=!selected;go.textContent='Gerar matriz PES';}
+      finally{go.disabled=!selected;go.textContent='Gerar matriz Mágica · ponto satin';}
     });
 
     document.querySelectorAll('.outline-swatch').forEach(button=>{
@@ -558,15 +556,6 @@
       });
       window.addEventListener('resize',()=>{if(!manualCanvas.hidden)resizeManualCanvas();});
 
-      let regenerateTimer=null;
-      function scheduleRegenerate(){
-        if(!selected)return;
-        clearTimeout(regenerateTimer);
-        regenerateTimer=setTimeout(()=>{if(selected)go.click();},700);
-      }
-      ['w','h','d','o','outline-color','outline-mode','outline-width'].forEach(id=>{
-        $('#'+id).addEventListener('change',scheduleRegenerate);
-      });
     });
 
     $('#download').addEventListener('click',()=>{
