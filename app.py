@@ -784,11 +784,11 @@ def _openai_image(prompt):
 
 def _generate_with_fallback(prompt):
     providers = [
-        ("huggingface", _huggingface_image),
+        ("openai", _openai_image),
         ("pollinations", _pollinations_image),
+        ("huggingface", _huggingface_image),
         ("craiyon", _craiyon_image),
         ("stability", _stability_image),
-        ("openai", _openai_image),
     ]
     failures = []
     for source, provider in providers:
