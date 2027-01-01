@@ -512,7 +512,7 @@ def _local_embroidery_illustration(prompt):
 
     png = io.BytesIO()
     image.save(png, format="PNG")
-    return png.getvalue()
+    return _apply_embroidery_texture(png.getvalue())
 
 
 def _normalize_generated_image(image_data):
@@ -538,10 +538,12 @@ def _embroidery_prompt(prompt):
         "and be readable when stitched in a 10 cm hoop. Use dense satin-stitch texture, "
         "real embroidery thread sheen, visible stitch direction and realistic thread highlights. "
         "Do not draw a second outline around the whole image. "
-        "Use the visual style of the full filled cartoon embroidery reference 76LJWOt: "
-        "bold dark embroidered outlines, solid color regions, clear readable silhouette, "
-        "cartoon proportions, full subject, and no wireframe, PES blueprint, stitch map, "
-        "grid, technical diagram, 3D wireframe, transparent drawing, sketch or flat technical preview. "
+        "Use the visual style of a full embroidered patch like the Discord reference: "
+        "white background, bold dark embroidered outlines, solid color regions, clear readable "
+        "silhouette, cartoon proportions, full subject, dense satin-stitch texture, visible thread "
+        "sheen and raised thread highlights. Include text only when the user requests it. "
+        "No wireframe, PES blueprint, stitch map, grid, technical diagram, 3D wireframe, "
+        "transparent drawing, sketch or flat technical preview. "
         f"User request: {prompt}"
     )
 
@@ -779,6 +781,10 @@ def _openai_image(prompt):
 
 def _generate_with_fallback(prompt):
     providers = [
+        ("huggingface", _huggingface_image),
+        ("pollinations", _pollinations_image),
+        ("craiyon", _craiyon_image),
+        ("stability", _stability_image),
         ("openai", _openai_image),
     ]
     failures = []
@@ -790,7 +796,8 @@ def _generate_with_fallback(prompt):
             LOGGER.warning("Image provider %s failed: %s", source, exc)
     warning = "Todos os provedores externos falharam; uma ilustração local segura foi usada."
     LOGGER.warning("%s Failures: %s", warning, "; ".join(failures))
-    return _local_embroidery_illustration(prompt), "local", warning
+    local = _apply_embroidery_texture(_local_embroidery_illustration(prompt))
+    return local, "local", warning
 
 
 @app.post("/api/generate-image")
