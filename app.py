@@ -529,12 +529,16 @@ def _normalize_generated_image(image_data):
 def _embroidery_prompt(prompt):
     return (
         "Create one clean, centered illustration for realistic machine embroidery. "
-        "The entire illustration, including every fill area, must appear as real satin-stitch "
-        "embroidery with visible thread sheen, directional stitch lines, raised thread texture "
-        "and realistic highlights. Do not create a flat digital illustration. "
+        "The entire illustration, including every fill area, must appear as a real embroidered "
+        "patch with dense satin-stitch texture, visible thread sheen, directional stitch lines, "
+        "raised thread texture and realistic highlights. Use a full filled cartoon/illustration "
+        "subject with solid color regions and bold embroidered outlines. Do not create a flat "
+        "digital illustration, wireframe, PES blueprint, stitch map, grid, transparent drawing, "
+        "line drawing, sketch, 3D wireframe or technical diagram. "
         "Use a plain white background, large connected color regions, up to 8 solid colors, "
         "no gradients, no text, no shadows, no tiny details, no extra border, no frame, "
-        "no rectangular outline, no line around the outside edge of the image, and no "
+        "no rectangular outline, no line around the outside edge of the image, no black background, "
+        "no dark fabric background, and no "
         "decorative border around the subject. The subject should fill the frame naturally "
         "and be readable when stitched in a 10 cm hoop. Use dense satin-stitch texture, "
         "real embroidery thread sheen, visible stitch direction and realistic thread highlights. "
@@ -548,6 +552,17 @@ def _apply_embroidery_texture(image_data):
         source.load()
         rgba = np.asarray(source.convert("RGBA"), dtype=np.float32)
     height, width = rgba.shape[:2]
+    border = np.concatenate([
+        rgba[0, :, :3],
+        rgba[-1, :, :3],
+        rgba[:, 0, :3],
+        rgba[:, -1, :3],
+    ])
+    dark_border = np.mean(border, axis=1) < 45
+    if dark_border.mean() > 0.35:
+        dark = np.mean(rgba[..., :3], axis=2) < 48
+        rgba[dark, :3] = 255
+        rgba[dark, 3] = 255
     y, x = np.mgrid[0:height, 0:width]
     satin_line = ((x + y * 2) % 8 < 1.4) & ((x - y) % 14 < 4.8)
     satin_highlight = ((x + y * 2 + 1) % 8 < 0.8) & ((x - y) % 14 < 4.8)
@@ -603,9 +618,15 @@ def _huggingface_image(prompt):
 def _pollinations_image(prompt):
     prompt_path = urllib.parse.quote(_embroidery_prompt(prompt), safe="")
     seed = int.from_bytes(__import__("hashlib").sha256(prompt.encode()).digest()[:4], "big") % 2147483647
+    negative_prompt = (
+        "wireframe,PES blueprint,stitch map,grid,technical diagram,black background,"
+        "dark fabric background,transparent drawing,line drawing,sketch,3D wireframe,"
+        "flat digital illustration,extra border,frame,rectangular outline"
+    )
     url = (
         f"https://image.pollinations.ai/prompt/{prompt_path}"
         f"?width=1024&height=1024&seed={seed}&nologo=true&enhance=false"
+        f"&negative_prompt={urllib.parse.quote(negative_prompt, safe='')}"
     )
     request = urllib.request.Request(url, headers={"User-Agent": "Matriz-Magica/1.2"})
     return _normalize_generated_image(_request_image(request, "Pollinations"))
