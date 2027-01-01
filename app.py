@@ -562,6 +562,25 @@ def _apply_embroidery_texture(image_data):
         dark = np.mean(rgba[..., :3], axis=2) < 48
         rgba[dark, :3] = 255
         rgba[dark, 3] = 255
+    near_white = (
+        (rgba[..., 0] > 235)
+        & (rgba[..., 1] > 235)
+        & (rgba[..., 2] > 235)
+        & (rgba[..., 3] > 200)
+    ).astype(np.uint8) * 255
+    background = near_white.copy()
+    flood_mask = np.zeros((background.shape[0] + 2, background.shape[1] + 2), np.uint8)
+    for x in range(background.shape[1]):
+        if background[0, x] == 255:
+            cv2.floodFill(background, flood_mask, (x, 0), 2)
+        if background[-1, x] == 255:
+            cv2.floodFill(background, flood_mask, (x, background.shape[0] - 1), 2)
+    for y in range(background.shape[0]):
+        if background[y, 0] == 255:
+            cv2.floodFill(background, flood_mask, (0, y), 2)
+        if background[y, -1] == 255:
+            cv2.floodFill(background, flood_mask, (background.shape[1] - 1, y), 2)
+    rgba[background == 2, :3] = 255
     y, x = np.mgrid[0:height, 0:width]
     satin_line = ((x + y * 2) % 8 < 1.4) & ((x - y) % 14 < 4.8)
     satin_highlight = ((x + y * 2 + 1) % 8 < 0.8) & ((x - y) % 14 < 4.8)
