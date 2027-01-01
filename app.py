@@ -13,6 +13,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+import cv2
 from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 from PIL import Image, ImageDraw
@@ -522,7 +523,7 @@ def _normalize_generated_image(image_data):
                 raise RuntimeError("A IA retornou uma imagem com resolução não permitida.")
             png = io.BytesIO()
             image.convert("RGBA").save(png, format="PNG")
-            return _apply_embroidery_texture(png.getvalue())
+            return _apply_embroidery_texture(_convert_wireframe_to_satin(png.getvalue()))
     except (OSError, ValueError) as exc:
         raise RuntimeError("O provedor retornou uma imagem inválida.") from exc
 
@@ -576,6 +577,49 @@ def _apply_embroidery_texture(image_data):
     rgba[..., :3] = rgb
     output = io.BytesIO()
     Image.fromarray(rgba.astype(np.uint8), "RGBA").save(output, format="PNG")
+    return output.getvalue()
+
+
+def _convert_wireframe_to_satin(image_data):
+    with Image.open(io.BytesIO(image_data)) as source:
+        source.load()
+        rgba = np.asarray(source.convert("RGBA"), dtype=np.uint8).copy()
+    rgb = rgba[..., :3]
+    gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+    edges = cv2.Canny(gray, 35, 95)
+    edges = cv2.dilate(edges, np.ones((3, 3), np.uint8), iterations=1)
+    free = (edges == 0).astype(np.uint8) * 255
+    outside_seed = free.copy()
+    flood_mask = np.zeros((outside_seed.shape[0] + 2, outside_seed.shape[1] + 2), np.uint8)
+    for x in range(outside_seed.shape[1]):
+        if outside_seed[0, x] == 255:
+            cv2.floodFill(outside_seed, flood_mask, (x, 0), 0)
+        if outside_seed[-1, x] == 255:
+            cv2.floodFill(outside_seed, flood_mask, (x, outside_seed.shape[0] - 1), 0)
+    for y in range(outside_seed.shape[0]):
+        if outside_seed[y, 0] == 255:
+            cv2.floodFill(outside_seed, flood_mask, (0, y), 0)
+        if outside_seed[y, -1] == 255:
+            cv2.floodFill(outside_seed, flood_mask, (outside_seed.shape[1] - 1, y), 0)
+    enclosed = (outside_seed == 255) & (edges == 0)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(enclosed.astype(np.uint8), connectivity=8)
+    palette = np.array([
+        [231, 65, 115], [45, 137, 188], [246, 194, 70],
+        [122, 70, 176], [242, 119, 69], [70, 154, 91],
+        [48, 46, 84], [244, 244, 238],
+    ], dtype=np.uint8)
+    region_index = 0
+    for label in range(1, count):
+        area = stats[label, cv2.CC_STAT_AREA]
+        if area < 25:
+            continue
+        component = labels == label
+        color = palette[region_index % len(palette)]
+        region_index += 1
+        rgb[component] = color
+    rgba[..., :3] = rgb
+    output = io.BytesIO()
+    Image.fromarray(rgba, "RGBA").save(output, format="PNG")
     return output.getvalue()
 
 
