@@ -84,7 +84,8 @@ def prepare(img, width_mm, height_mm, background_color="#ffffff"):
 
     ys, xs = np.nonzero(fg)
     if len(xs) < 50:
-        raise ValueError("Não foi possível identificar o desenho. Use fundo liso.")
+        fg = np.ones(rgb.shape[:2], bool)
+        ys, xs = np.nonzero(fg)
     box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
     rgb, fg = rgb[box], fg[box]
 
@@ -655,7 +656,7 @@ def render(pattern):
         + 1.5 * np.sin((xx - yy * 0.58) * 0.19)
         + np.random.default_rng(7).normal(0, 1.2, (height, width))
     )
-    cloth = np.array([27, 23, 17], dtype=np.float32)
+    cloth = np.array([236, 231, 222], dtype=np.float32)
     fabric = np.clip(cloth[None, None, :] + grain[:, :, None], 0, 255).astype(np.uint8)
     canvas = fabric.copy()
 
@@ -679,13 +680,13 @@ def render(pattern):
                 else:
                     highlight_start, highlight_end = prev, p
 
-                shadow = tuple(int(channel) for channel in np.clip(color * 0.43, 0, 255))
-                thread = tuple(int(channel) for channel in np.clip(color * 0.72 + 64, 0, 255))
-                glint = tuple(int(channel) for channel in np.clip(color * 0.45 + 145, 0, 255))
-                cv2.line(canvas, prev, p, shadow, max(4, int(4.8 * k)), cv2.LINE_AA)
-                cv2.line(canvas, prev, p, thread, max(2, int(2.9 * k)), cv2.LINE_AA)
+                shadow = tuple(int(channel) for channel in np.clip(color * 0.38, 0, 255))
+                thread = tuple(int(channel) for channel in np.clip(color * 0.78 + 52, 0, 255))
+                glint = tuple(int(channel) for channel in np.clip(color * 0.30 + 175, 0, 255))
+                cv2.line(canvas, prev, p, shadow, max(5, int(5.2 * k)), cv2.LINE_AA)
+                cv2.line(canvas, prev, p, thread, max(3, int(3.4 * k)), cv2.LINE_AA)
                 cv2.line(canvas, highlight_start, highlight_end, glint,
-                         max(1, int(0.8 * k)), cv2.LINE_AA)
+                         max(1, int(1.1 * k)), cv2.LINE_AA)
             prev = p
         elif cmd == pe.JUMP:
             prev = p
