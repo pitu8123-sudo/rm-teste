@@ -7,6 +7,7 @@ import os
 import random
 import secrets
 import math
+import numpy as np
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -520,7 +521,7 @@ def _normalize_generated_image(image_data):
                 raise RuntimeError("A IA retornou uma imagem com resolução não permitida.")
             png = io.BytesIO()
             image.convert("RGBA").save(png, format="PNG")
-            return png.getvalue()
+            return _apply_embroidery_texture(png.getvalue())
     except (OSError, ValueError) as exc:
         raise RuntimeError("O provedor retornou uma imagem inválida.") from exc
 
@@ -528,6 +529,9 @@ def _normalize_generated_image(image_data):
 def _embroidery_prompt(prompt):
     return (
         "Create one clean, centered illustration for realistic machine embroidery. "
+        "The entire illustration, including every fill area, must appear as real satin-stitch "
+        "embroidery with visible thread sheen, directional stitch lines, raised thread texture "
+        "and realistic highlights. Do not create a flat digital illustration. "
         "Use a plain white background, large connected color regions, up to 8 solid colors, "
         "no gradients, no text, no shadows, no tiny details, no extra border, no frame, "
         "no rectangular outline, no line around the outside edge of the image, and no "
@@ -537,6 +541,29 @@ def _embroidery_prompt(prompt):
         "Do not draw a second outline around the whole image. "
         f"User request: {prompt}"
     )
+
+
+def _apply_embroidery_texture(image_data):
+    with Image.open(io.BytesIO(image_data)) as source:
+        source.load()
+        rgba = np.asarray(source.convert("RGBA"), dtype=np.float32)
+    height, width = rgba.shape[:2]
+    y, x = np.mgrid[0:height, 0:width]
+    satin_line = ((x + y * 2) % 8 < 1.4) & ((x - y) % 14 < 4.8)
+    satin_highlight = ((x + y * 2 + 1) % 8 < 0.8) & ((x - y) % 14 < 4.8)
+    satin_shadow = ((x + y * 2 - 1) % 8 < 0.8) & ((x - y) % 14 < 4.8)
+    satin = np.where(satin_line, 0.82, 0.94)
+    sheen = np.where(satin_highlight, 24, 0)
+    shadow = np.where(satin_shadow, -15, 0)
+    rgb = rgba[..., :3]
+    mask = np.max(rgb, axis=2) < 247
+    texture = rgb * satin[..., None] + sheen[..., None] + shadow[..., None]
+    texture = np.clip(texture, 0, 255)
+    rgb[mask] = texture[mask]
+    rgba[..., :3] = rgb
+    output = io.BytesIO()
+    Image.fromarray(rgba.astype(np.uint8), "RGBA").save(output, format="PNG")
+    return output.getvalue()
 
 
 def _request_image(request, provider_name):
@@ -691,7 +718,8 @@ def _generate_with_fallback(prompt):
             LOGGER.warning("Image provider %s failed: %s", source, exc)
     warning = "Todos os provedores externos falharam; uma ilustração local segura foi usada."
     LOGGER.warning("%s Failures: %s", warning, "; ".join(failures))
-    return _local_embroidery_illustration(prompt), "local", warning
+    local = _apply_embroidery_texture(_local_embroidery_illustration(prompt))
+    return local, "local", warning
 
 
 @app.post("/api/generate-image")
