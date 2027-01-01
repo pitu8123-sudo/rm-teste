@@ -38,7 +38,9 @@
     .upload strong{font-size:19px}.upload small{color:#6e5a80;font-size:15px}.filetag{display:inline-block;margin-top:10px;border-radius:999px;padding:5px 17px;color:#fff;background:#7021b5;font-size:13px;font-weight:750}
     .upload input{display:none}
     .preview-wrap{min-height:205px;display:flex;align-items:center;justify-content:center;background:#eee4f1;border:1px solid #d9c9df;border-radius:17px;overflow:hidden}
-    .preview-wrap.stitch-texture{position:relative}.preview-wrap.stitch-texture::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:multiply;background:repeating-linear-gradient(32deg,#ffffff 0 2px,#6b4c79 2px 3px,#ffffff 3px 5px);background-size:7px 7px}
+    .preview-wrap.stitch-texture{position:relative}.preview-wrap.stitch-texture::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;mix-blend-mode:multiply;background:url('/assets/embroidery-texture.png') repeat;background-size:180px 170px}
+    #manual-outline-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:3;cursor:crosshair}
+    .manual-editor{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
     .preview{width:100%;max-height:205px;object-fit:contain}.placeholder-art{padding:12px;text-align:center;color:#816f8b}.placeholder-art .stitch{font-size:64px;display:block}
     .mascot-row{display:flex;justify-content:center;gap:18px;padding:5px 12px;background:radial-gradient(ellipse at center,#542079,#210d35 78%);border-bottom:2px solid #9d49dc}
     .mascot-row img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 3px 6px #10071caa);animation:float-left 4.8s ease-in-out infinite}
@@ -85,20 +87,21 @@
     @media(max-width:850px){.decorative-frame .edge-needle{display:none}.decorative-frame img{opacity:.68}.decorative-frame .edge-bear{width:58px}.decorative-frame .edge-rabbit,.decorative-frame .edge-cat{width:56px}.decorative-frame .edge-hoop{width:52px}.decorative-frame .edge-spool{width:42px}}
     @media(prefers-reduced-motion:reduce){.mascot-row img,.decorative-frame img,:is(.top,nav a,.num,.upload,.filetag,.primary,button:not(.secondary),.side,.spool:nth-child(1),footer)::after{animation:none}}
     .theme-banner{display:block;width:100%;height:auto;max-height:310px;object-fit:cover;object-position:center;border-bottom:3px solid #9d49dc}
-    .language-panel{position:fixed;z-index:30;top:12px;right:12px;background:#fff;color:#2b1537;border:2px solid #9d49dc;border-radius:14px;padding:8px 10px;box-shadow:0 6px 18px #17092355}
-    .language-panel label{display:block;margin:0 0 3px;font-size:11px;font-weight:800;color:#542079}
-    .language-panel select{width:155px;padding:7px;border:1px solid #d5c4e3;border-radius:9px;font:700 13px system-ui}
+    body[data-theme="rose"]{background:radial-gradient(circle at 10% 20%,#ffd3e6 0 8%,transparent 30%),radial-gradient(circle at 85% 70%,#e58bb6 0 7%,transparent 28%),linear-gradient(135deg,#fff0f7,#f8dbea)}
+    body[data-theme="blue"]{background:radial-gradient(circle at 12% 25%,#bfe8ff 0 8%,transparent 30%),radial-gradient(circle at 82% 72%,#79b9df 0 7%,transparent 28%),linear-gradient(135deg,#effaff,#d8ebf7)}
+    body[data-theme="green"]{background:radial-gradient(circle at 10% 20%,#d8f8d5 0 8%,transparent 30%),radial-gradient(circle at 85% 70%,#86d68d 0 7%,transparent 28%),linear-gradient(135deg,#efffee,#dcefd9)}
+    body[data-theme="gold"]{background:radial-gradient(circle at 12% 25%,#fff1bd 0 8%,transparent 30%),radial-gradient(circle at 82% 72%,#e5b94c 0 7%,transparent 28%),linear-gradient(135deg,#fff9e7,#f2e2b8)}
+    body[data-theme="rose"] .top,body[data-theme="rose"] footer,body[data-theme="rose"] .side,body[data-theme="rose"] .app-download{background:radial-gradient(ellipse at 15% 50%,#9d315f,#56112f 55%,#31091d)}
+    body[data-theme="blue"] .top,body[data-theme="blue"] footer,body[data-theme="blue"] .side,body[data-theme="blue"] .app-download{background:radial-gradient(ellipse at 15% 50%,#1f6696,#123b64 55%,#09243d)}
+    body[data-theme="green"] .top,body[data-theme="green"] footer,body[data-theme="green"] .side,body[data-theme="green"] .app-download{background:radial-gradient(ellipse at 15% 50%,#287b46,#164d2b 55%,#092d18)}
+    body[data-theme="gold"] .top,body[data-theme="gold"] footer,body[data-theme="gold"] .side,body[data-theme="gold"] .app-download{background:radial-gradient(ellipse at 15% 50%,#9a6815,#66400b 55%,#382405)}
+    body[data-theme="rose"] .card,body[data-theme="rose"] .creations{border-color:#efbdd3}
+    body[data-theme="blue"] .card,body[data-theme="blue"] .creations{border-color:#bfdcf0}
+    body[data-theme="green"] .card,body[data-theme="green"] .creations{border-color:#bfdcbf}
+    body[data-theme="gold"] .card,body[data-theme="gold"] .creations{border-color:#ead69a}
   </style>
 </head>
 <body>
-  <div class="language-panel" aria-label="Idioma">
-    <label for="language-select" data-i18n="language_label">Idioma</label>
-    <select id="language-select">
-      <option value="pt-BR">Português (Brasil)</option>
-      <option value="en">English</option>
-      <option value="es">Español</option>
-    </select>
-  </div>
   <img class="theme-banner" src="/assets/matriz-magica-theme-banner.jpg" alt="Matriz Mágica — Bordados Encantados">
   <div class="decorative-frame" aria-hidden="true">
     <img class="edge-bear" src="/assets/stitch-bear.png" alt="">
@@ -140,7 +143,10 @@
         <br><span class="muted">PNG, JPG ou WEBP · até 12 MB</span>
         <br><input id="file" type="file" accept="image/png,image/jpeg,image/webp">
       </label>
-      <img id="preview" class="preview" alt="Prévia da imagem escolhida" hidden>
+      <div class="preview-wrap stitch-texture">
+        <img id="preview" class="preview" alt="Prévia da imagem escolhida" hidden>
+        <canvas id="manual-outline-canvas" hidden></canvas>
+      </div>
       <p id="image-info" class="muted">Prefira ilustrações nítidas, com áreas de cor bem definidas. O fundo externo pode ser removido automaticamente.</p>
       <button id="download-image" class="secondary" type="button" hidden>Baixar imagem criada pela IA</button>
     </section>
@@ -158,6 +164,13 @@
       <select id="outline-mode">
         <option value="automatic" selected data-i18n="outline_auto">Automático — cores diversas, como bordado real</option>
         <option value="custom" data-i18n="outline_custom">Usar uma cor escolhida</option>
+        <option value="manual">Manual — desenhar bordas à mão</option>
+      </select>
+      <label for="outline-width">Espessura da borda</label>
+      <select id="outline-width">
+        <option value="fine">Fina</option>
+        <option value="medium" selected>Média</option>
+        <option value="thick">Grossa</option>
       </select>
       <label for="outline-color" data-i18n="outline_color_label">Cor escolhida para o contorno</label>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -168,6 +181,10 @@
         <button type="button" class="secondary outline-swatch" data-color="#e84b8a" style="background:#e84b8a;width:34px;height:34px;padding:0;border-radius:8px" aria-label="Contorno rosa"></button>
         <button type="button" class="secondary outline-swatch" data-color="#ffffff" style="background:#ffffff;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #ccc" aria-label="Contorno branco"></button>
       </div>
+      <div class="manual-editor" id="manual-editor" hidden>
+        <button type="button" class="secondary" id="clear-manual">Limpar bordas desenhadas</button>
+        <span class="muted">Desenhe sobre a imagem. As linhas serão usadas como bordas do PES.</span>
+      </div>
       <p class="note">O tamanho é o máximo; o desenho mantém a proporção original. É possível gerar sem criar conta.</p>
       <button id="go" class="primary" disabled data-i18n="generate_pes">Gerar matriz PES</button>
     </section>
@@ -177,7 +194,7 @@
       <p id="status" class="muted" role="status" aria-live="polite">Crie ou envie uma imagem para começar.</p>
       <div id="result" hidden>
         <p class="note">Simulação dos pontos reais do PES sobre tecido. A aparência na peça depende da linha, do tecido, da entretela e da máquina.</p>
-        <img id="stitches" class="preview" alt="Simulação nítida dos pontos PES em tecido">
+        <div class="preview-wrap stitch-texture"><img id="stitches" class="preview" alt="Simulação nítida dos pontos PES em tecido"></div>
         <p id="features" class="note"></p>
         <p id="stats"></p>
         <ol id="threads"></ol>
@@ -276,9 +293,9 @@
       localStorage.setItem('matriz_magica_language',language);
     }
     const savedLanguage=localStorage.getItem('matriz_magica_language')||'pt-BR';
-    $('#language-select').value=savedLanguage;
     applyLanguage(savedLanguage);
-    $('#language-select').addEventListener('change',event=>applyLanguage(event.target.value));
+    const savedTheme=localStorage.getItem('matriz_magica_theme')||'current';
+    document.body.dataset.theme=savedTheme;
     function bytesToBase64(bytes){
       let binary='';
       const chunk=0x8000;
@@ -286,7 +303,8 @@
       return btoa(binary);
     }
     const file=$('#file'),preview=$('#preview'),go=$('#go'),status=$('#status'),result=$('#result');
-    let selected=null,pes=null,aiImage=null,previewUrl=null;
+    let selected=null,pes=null,aiImage=null,previewUrl=null,manualStrokes=[],currentStroke=null;
+    const manualCanvas=$('#manual-outline-canvas'),manualContext=manualCanvas.getContext('2d');
     const ADMIN_NOTIFICATION_KEY='matriz_magica_admin_pes_notifications';
 
     async function notifyAdminPesReady(){
@@ -312,6 +330,8 @@
       go.disabled=false;
       result.hidden=true;
       status.textContent=fromAi?'Imagem criada. Ajuste os parâmetros e gere o PES.':'Imagem pronta para digitalização.';
+      manualStrokes=[];
+      resizeManualCanvas();
     }
 
     file.addEventListener('change',()=>{
@@ -381,8 +401,12 @@
       form.append('height_cm',height);
       form.append('colors',$('#c').value);
       form.append('row_spacing_mm',$('#d').value);
-      form.append('outline',$('#o').checked);
+      const manualMode=$('#outline-mode').value==='manual';
+      form.append('outline',$('#o').checked&&!manualMode);
       form.append('outline_color',$('#o').checked&&$('#outline-mode').value==='custom'?$('#outline-color').value:'');
+      form.append('outline_width',$('#outline-width').value);
+      form.append('manual_strokes',manualMode?JSON.stringify(manualStrokes):'');
+      if(manualMode&&!manualStrokes.length){status.textContent='Desenhe ao menos uma borda manual antes de gerar.';return;}
       go.disabled=true;
       go.textContent='Digitalizando...';
       result.hidden=true;
@@ -420,6 +444,63 @@
       button.addEventListener('click',()=>{
         $('#outline-mode').value='custom';
         $('#outline-color').value=button.dataset.color;
+      });
+
+      function resizeManualCanvas(){
+        const rect=manualCanvas.getBoundingClientRect();
+        manualCanvas.width=Math.max(1,Math.round(rect.width*devicePixelRatio));
+        manualCanvas.height=Math.max(1,Math.round(rect.height*devicePixelRatio));
+        manualContext.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+        drawManualStrokes();
+      }
+      function drawManualStrokes(){
+        const rect=manualCanvas.getBoundingClientRect();
+        manualContext.clearRect(0,0,rect.width,rect.height);
+        manualContext.lineWidth=3;
+        manualContext.lineCap='round';
+        manualContext.lineJoin='round';
+        manualContext.strokeStyle='#e84b8a';
+        for(const stroke of manualStrokes){
+          if(stroke.length<2)continue;
+          manualContext.beginPath();
+          manualContext.moveTo(stroke[0][0]*rect.width,stroke[0][1]*rect.height);
+          for(const point of stroke.slice(1))manualContext.lineTo(point[0]*rect.width,point[1]*rect.height);
+          manualContext.stroke();
+        }
+      }
+      function canvasPoint(event){
+        const rect=manualCanvas.getBoundingClientRect();
+        return [Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)),Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height))];
+      }
+      manualCanvas.addEventListener('pointerdown',event=>{
+        currentStroke=[canvasPoint(event)];
+        manualStrokes.push(currentStroke);
+        manualCanvas.setPointerCapture(event.pointerId);
+        drawManualStrokes();
+      });
+      manualCanvas.addEventListener('pointermove',event=>{
+        if(!currentStroke)return;
+        currentStroke.push(canvasPoint(event));
+        drawManualStrokes();
+      });
+      manualCanvas.addEventListener('pointerup',()=>{currentStroke=null;});
+      $('#clear-manual').addEventListener('click',()=>{manualStrokes=[];drawManualStrokes();});
+      $('#outline-mode').addEventListener('change',()=>{
+        const manual=$('#outline-mode').value==='manual';
+        $('#manual-editor').hidden=!manual;
+        manualCanvas.hidden=!manual;
+        if(manual)resizeManualCanvas();
+      });
+      window.addEventListener('resize',()=>{if(!manualCanvas.hidden)resizeManualCanvas();});
+
+      let regenerateTimer=null;
+      function scheduleRegenerate(){
+        if(!selected)return;
+        clearTimeout(regenerateTimer);
+        regenerateTimer=setTimeout(()=>{if(selected)go.click();},700);
+      }
+      ['w','h','d','o','outline-color','outline-mode','outline-width'].forEach(id=>{
+        $('#'+id).addEventListener('change',scheduleRegenerate);
       });
     });
 

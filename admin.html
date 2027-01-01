@@ -20,6 +20,21 @@
     input{width:100%;padding:11px;border:1px solid #d9cfdf;border-radius:9px;font:inherit}
     button{background:#542b72;color:white;border:0;border-radius:10px;padding:12px 16px;font-weight:700;margin-top:14px;cursor:pointer}
     .settings{margin-top:20px;padding-top:18px;border-top:1px solid #dfc9f0}
+    .theme-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
+    .theme-choice{height:48px;border:2px solid #d5c4e3;border-radius:12px;cursor:pointer}
+    .theme-choice[data-theme="current"]{background:linear-gradient(135deg,#542079,#170923)}
+    .theme-choice[data-theme="rose"]{background:linear-gradient(135deg,#d94b84,#56112f)}
+    .theme-choice[data-theme="blue"]{background:linear-gradient(135deg,#2d87bf,#09243d)}
+    .theme-choice[data-theme="green"]{background:linear-gradient(135deg,#41a75d,#092d18)}
+    .theme-choice[data-theme="gold"]{background:linear-gradient(135deg,#dba62d,#382405)}
+    body[data-theme="rose"]{background:radial-gradient(circle at 10% 20%,#ffd3e6 0 8%,transparent 30%),linear-gradient(135deg,#fff0f7,#f8dbea)}
+    body[data-theme="blue"]{background:radial-gradient(circle at 10% 20%,#bfe8ff 0 8%,transparent 30%),linear-gradient(135deg,#effaff,#d8ebf7)}
+    body[data-theme="green"]{background:radial-gradient(circle at 10% 20%,#d8f8d5 0 8%,transparent 30%),linear-gradient(135deg,#efffee,#dcefd9)}
+    body[data-theme="gold"]{background:radial-gradient(circle at 10% 20%,#fff1bd 0 8%,transparent 30%),linear-gradient(135deg,#fff9e7,#f2e2b8)}
+    body[data-theme="rose"] header,body[data-theme="rose"] button{background:radial-gradient(ellipse at 15% 50%,#9d315f,#56112f)}
+    body[data-theme="blue"] header,body[data-theme="blue"] button{background:radial-gradient(ellipse at 15% 50%,#1f6696,#09243d)}
+    body[data-theme="green"] header,body[data-theme="green"] button{background:radial-gradient(ellipse at 15% 50%,#287b46,#092d18)}
+    body[data-theme="gold"] header,body[data-theme="gold"] button{background:radial-gradient(ellipse at 15% 50%,#9a6815,#382405)}
     .setting{display:flex;align-items:center;gap:10px;margin:12px 0;font-weight:650}
     .setting input{width:auto}
     .muted{font-size:13px;color:#766d7e}#status{min-height:24px;white-space:pre-wrap}
@@ -40,6 +55,26 @@
     </div>
   </header>
   <main>
+    <section class="card" id="public-settings">
+      <h2>Configurações do site</h2>
+      <label for="settings-language">Idioma</label>
+      <select id="settings-language">
+        <option value="pt-BR">Português (Brasil)</option>
+        <option value="en">English</option>
+        <option value="es">Español</option>
+      </select>
+      <p class="muted">A escolha fica salva neste navegador e aparece na página inicial e no app Android/WebView.</p>
+      <label>Tema do site</label>
+      <div class="theme-grid" aria-label="Temas">
+        <button type="button" class="theme-choice" data-theme="current" aria-label="Tema atual roxo"></button>
+        <button type="button" class="theme-choice" data-theme="rose" aria-label="Tema rosa"></button>
+        <button type="button" class="theme-choice" data-theme="blue" aria-label="Tema azul"></button>
+        <button type="button" class="theme-choice" data-theme="green" aria-label="Tema verde"></button>
+        <button type="button" class="theme-choice" data-theme="gold" aria-label="Tema dourado"></button>
+      </div>
+      <p class="muted">Mantém o layout atual e varia cores/fundos decorativos. O tema atual roxo continua sendo o padrão.</p>
+      <p id="settings-status" class="muted" role="status" aria-live="polite"></p>
+    </section>
     <section class="card" id="login-card">
       <h2>Entrar como administrador</h2>
       <label for="username">Usuário</label><input id="username" autocomplete="username">
@@ -65,6 +100,22 @@
   </main>
   <script>
     const $=selector=>document.querySelector(selector);
+    const savedLanguage=localStorage.getItem('matriz_magica_language')||'pt-BR';
+    $('#settings-language').value=savedLanguage;
+    const savedTheme=localStorage.getItem('matriz_magica_theme')||'current';
+    document.body.dataset.theme=savedTheme;
+    $('#settings-language').addEventListener('change',()=>{
+      localStorage.setItem('matriz_magica_language',$('#settings-language').value);
+      document.documentElement.lang=$('#settings-language').value;
+      $('#settings-status').textContent='Idioma salvo neste navegador.';
+    });
+    document.querySelectorAll('.theme-choice').forEach(button=>{
+      button.addEventListener('click',()=>{
+        document.body.dataset.theme=button.dataset.theme;
+        localStorage.setItem('matriz_magica_theme',button.dataset.theme);
+        $('#settings-status').textContent='Tema salvo neste navegador.';
+      });
+    });
     const NOTIFICATION_KEY='matriz_magica_admin_pes_notifications';
     function notificationStatus(message){$('#notification-status').textContent=message;}
     function loadNotificationSetting(){

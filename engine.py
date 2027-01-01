@@ -438,7 +438,10 @@ def outline_thread(rgb, path, threads):
     return threads[int(np.argmin(((table - target) ** 2).sum(axis=1)))]
 
 
-def digitize(img, width_cm, height_cm, color_count, spacing_mm, outline=True, outline_color=None):
+def digitize(
+    img, width_cm, height_cm, color_count, spacing_mm, outline=True,
+    outline_color=None, outline_width="medium", manual_strokes=None
+):
     rgb, fg = prepare(img, min(width_cm * 10, HOOP_MM), min(height_cm * 10, HOOP_MM))
     labels, threads = segment(rgb, fg, color_count)
     spacing = spacing_mm * PPM
@@ -530,11 +533,47 @@ def digitize(img, width_cm, height_cm, color_count, spacing_mm, outline=True, ou
                 tangent /= np.maximum(np.linalg.norm(tangent, axis=1, keepdims=True), 1e-6)
                 normal = np.c_[-tangent[:, 1], tangent[:, 0]]
                 side = np.where(np.arange(len(r)) % 2, 1, -1)[:, None]
-                satin = r + normal * side * (1.0 * PPM + PULL)
+                width_factor = {"fine": .65, "medium": 1.0, "thick": 1.55}.get(outline_width, 1.0)
+                satin = r + normal * side * ((1.0 * PPM + PULL) * width_factor)
                 satin_start = sewer.stitch_count
                 sewer.path(satin, SATIN_MAX + 2 * PULL)
                 sewer.features["satin_stitches"] += sewer.stitch_count - satin_start
                 sewer.features["pull_compensated_regions"] += 1
+    if manual_strokes:
+        manual_thread = pe.EmbThread()
+        manual_thread.set_hex_color(outline_color or "#2b1537")
+        sewer.pattern.add_thread(manual_thread)
+        sewer.pattern.add_stitch_absolute(pe.COLOR_CHANGE, 0, 0)
+        width_factor = {"fine": .65, "medium": 1.0, "thick": 1.55}.get(outline_width, 1.0)
+        last_manual_point = None
+        last_manual_dir = None
+        for stroke in manual_strokes:
+            if not isinstance(stroke, list) or len(stroke) < 2:
+                continue
+            points = []
+            for point in stroke:
+                if not isinstance(point, list) or len(point) < 2:
+                    continue
+                x = max(0.0, min(1.0, float(point[0]))) * width_cm * 100
+                y = max(0.0, min(1.0, float(point[1]))) * height_cm * 100
+                points.append(np.array([x, y], float))
+            if len(points) < 2:
+                continue
+            points = np.asarray(points)
+            tangent = np.gradient(points, axis=0)
+            tangent /= np.maximum(np.linalg.norm(tangent, axis=1, keepdims=True), 1e-6)
+            normal = np.c_[-tangent[:, 1], tangent[:, 0]]
+            offsets = [0.0]
+            if width_factor > .8:
+                offsets.extend([-1.2 * PPM * width_factor, 1.2 * PPM * width_factor])
+            for offset in offsets:
+                for point in points + normal * offset:
+                    sewer.pattern.add_stitch_absolute(pe.STITCH, float(point[0]), float(point[1]))
+            last_manual_point = points[-1]
+            last_manual_dir = (points[-2], points[-1])
+        if last_manual_point is not None:
+            sewer.pos = last_manual_point
+            sewer.last_dir = last_manual_dir
     sewer.end()
     if sewer.count < 10:
         raise ValueError("Não foi possível gerar pontos. Tente outra ilustração.")

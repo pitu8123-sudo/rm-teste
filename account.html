@@ -9,6 +9,14 @@
   <style>
     *{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eee4f8,#faf7fd 45%,#e8d9f3);color:#20152c;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
     header{background:radial-gradient(ellipse at 15% 50%,#542079 0,#2a1041 48%,#170923 100%);color:white;padding:18px;border-bottom:3px solid #9d49dc;box-shadow:0 7px 24px #38124e55}
+    body[data-theme="rose"]{background:radial-gradient(circle at 10% 20%,#ffd3e6 0 8%,transparent 30%),linear-gradient(135deg,#fff0f7,#f8dbea)}
+    body[data-theme="blue"]{background:radial-gradient(circle at 10% 20%,#bfe8ff 0 8%,transparent 30%),linear-gradient(135deg,#effaff,#d8ebf7)}
+    body[data-theme="green"]{background:radial-gradient(circle at 10% 20%,#d8f8d5 0 8%,transparent 30%),linear-gradient(135deg,#efffee,#dcefd9)}
+    body[data-theme="gold"]{background:radial-gradient(circle at 10% 20%,#fff1bd 0 8%,transparent 30%),linear-gradient(135deg,#fff9e7,#f2e2b8)}
+    body[data-theme="rose"] header,body[data-theme="rose"] button{background:radial-gradient(ellipse at 15% 50%,#9d315f,#56112f)}
+    body[data-theme="blue"] header,body[data-theme="blue"] button{background:radial-gradient(ellipse at 15% 50%,#1f6696,#09243d)}
+    body[data-theme="green"] header,body[data-theme="green"] button{background:radial-gradient(ellipse at 15% 50%,#287b46,#092d18)}
+    body[data-theme="gold"] header,body[data-theme="gold"] button{background:radial-gradient(ellipse at 15% 50%,#9a6815,#382405)}
     .theme-banner{display:block;width:100%;height:auto;max-height:310px;object-fit:cover;object-position:center;border-bottom:3px solid #9d49dc}
     .head,main{width:calc(100% - 24px);max-width:760px;margin:auto}
     .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -74,6 +82,7 @@
   </main>
   <script>
     const $=selector=>document.querySelector(selector);
+    document.body.dataset.theme=localStorage.getItem('matriz_magica_theme')||'current';
     async function api(url,options={}){
       const response=await fetch(url,{...options,credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})}});
       const data=await response.json();
