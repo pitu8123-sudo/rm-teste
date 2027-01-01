@@ -30,16 +30,50 @@ def _disk(mm):
 
 
 # ---------------------------------------------------------------- imagem
-def prepare(img, width_mm, height_mm):
+def prepare(img, width_mm, height_mm, background_color="#ffffff"):
     """Remove o fundo, recorta no desenho e ajusta ao tamanho SEM distorcer."""
     img = ImageOps.exif_transpose(img).convert("RGBA")
     img.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
     arr = np.array(img)
     rgb, alpha = arr[..., :3], arr[..., 3]
 
-    if (alpha < 128).mean() > 0.01:          # já tem transparência
+    selected_background = None
+    if isinstance(background_color, str) and len(background_color) == 7 and background_color.startswith("#"):
+        try:
+            selected_background = np.array([
+                int(background_color[1:3], 16),
+                int(background_color[3:5], 16),
+                int(background_color[5:7], 16),
+            ], dtype=np.float32)
+        except ValueError:
+            selected_background = None
+
+    if selected_background is not None and (alpha < 128).mean() > 0.01:
+        alpha_f = alpha.astype(np.float32) / 255
+        rgb = (rgb.astype(np.float32) * alpha_f[..., None] +
+               selected_background * (1 - alpha_f[..., None])).astype(np.uint8)
+        alpha = np.full_like(alpha, 255)
+
+    if (alpha < 128).mean() > 0.01:
         fg = alpha >= 128
     else:
+        border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+        ref = np.median(border, axis=0)
+        near = (np.linalg.norm(rgb.astype(float) - ref, axis=2) <= 38).astype(np.uint8)
+        _, lab = cv2.connectedComponents(near, connectivity=4)
+        edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+        fg = ~(np.isin(lab, edge[edge != 0]) & (near > 0))
+
+    if selected_background is not None:
+        border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+        current_ref = np.median(border, axis=0)
+        near_current = (np.linalg.norm(rgb.astype(float) - current_ref, axis=2) <= 38).astype(np.uint8)
+        _, current_lab = cv2.connectedComponents(near_current, connectivity=4)
+        current_edge = np.unique(np.concatenate([
+            current_lab[0], current_lab[-1], current_lab[:, 0], current_lab[:, -1]
+        ]))
+        current_bg = np.isin(current_lab, current_edge[current_edge != 0]) & (near_current > 0)
+        rgb[current_bg] = selected_background.astype(np.uint8)
         border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
         ref = np.median(border, axis=0)
         near = (np.linalg.norm(rgb.astype(float) - ref, axis=2) <= 38).astype(np.uint8)
@@ -440,9 +474,13 @@ def outline_thread(rgb, path, threads):
 
 def digitize(
     img, width_cm, height_cm, color_count, spacing_mm, outline=True,
-    outline_color=None, outline_width="medium", manual_strokes=None
+    outline_color=None, outline_width="medium", manual_strokes=None,
+    background_color="#ffffff"
 ):
-    rgb, fg = prepare(img, min(width_cm * 10, HOOP_MM), min(height_cm * 10, HOOP_MM))
+    rgb, fg = prepare(
+        img, min(width_cm * 10, HOOP_MM), min(height_cm * 10, HOOP_MM),
+        background_color
+    )
     labels, threads = segment(rgb, fg, color_count)
     spacing = spacing_mm * PPM
 

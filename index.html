@@ -37,8 +37,8 @@
     .upload{min-height:205px;border:2px dashed #9a51d0;border-radius:18px;background:linear-gradient(135deg,#f8f0ff,#eee2fa);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;cursor:pointer;color:#3b1761}
     .upload strong{font-size:19px}.upload small{color:#6e5a80;font-size:15px}.filetag{display:inline-block;margin-top:10px;border-radius:999px;padding:5px 17px;color:#fff;background:#7021b5;font-size:13px;font-weight:750}
     .upload input{display:none}
-    .preview-wrap{min-height:205px;display:flex;align-items:center;justify-content:center;background:#eee4f1;border:1px solid #d9c9df;border-radius:17px;overflow:hidden}
-    .preview-wrap.stitch-texture{position:relative}.preview-wrap.stitch-texture::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;mix-blend-mode:multiply;background:url('/assets/embroidery-texture.png') repeat;background-size:180px 170px}
+    .preview-wrap{min-height:205px;display:flex;align-items:center;justify-content:center;background:var(--preview-background,#fff);border:1px solid #d9c9df;border-radius:17px;overflow:hidden}
+    .preview-wrap.stitch-texture{position:relative}.preview-wrap.stitch-texture::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.10;mix-blend-mode:multiply;background:repeating-linear-gradient(32deg,#fff 0 2px,#7c617f 2px 3px,#fff 3px 5px);background-size:7px 7px}
     #manual-outline-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:3;cursor:crosshair}
     .manual-editor{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
     .preview{width:100%;max-height:205px;object-fit:contain}.placeholder-art{padding:12px;text-align:center;color:#816f8b}.placeholder-art .stitch{font-size:64px;display:block}
@@ -148,6 +148,16 @@
         <canvas id="manual-outline-canvas" hidden></canvas>
       </div>
       <p id="image-info" class="muted">Prefira ilustrações nítidas, com áreas de cor bem definidas. O fundo externo pode ser removido automaticamente.</p>
+      <label for="image-background">Cor do fundo da imagem</label>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input id="image-background" type="color" value="#ffffff" style="width:52px;height:42px;padding:3px">
+        <button type="button" class="secondary background-swatch" data-color="#ffffff" style="background:#fff;width:34px;height:34px;padding:0;border-radius:8px;border:1px solid #ccc" aria-label="Fundo branco"></button>
+        <button type="button" class="secondary background-swatch" data-color="#f4d2df" style="background:#f4d2df;width:34px;height:34px;padding:0;border-radius:8px" aria-label="Fundo rosa"></button>
+        <button type="button" class="secondary background-swatch" data-color="#d8efff" style="background:#d8efff;width:34px;height:34px;padding:0;border-radius:8px" aria-label="Fundo azul"></button>
+        <button type="button" class="secondary background-swatch" data-color="#d8f5d5" style="background:#d8f5d5;width:34px;height:34px;padding:0;border-radius:8px" aria-label="Fundo verde"></button>
+        <button type="button" class="secondary background-swatch" data-color="#f8e7a8" style="background:#f8e7a8;width:34px;height:34px;padding:0;border-radius:8px" aria-label="Fundo dourado"></button>
+      </div>
+      <p class="muted">Padrão: PNG branco. A cor escolhida aparece na prévia e no PNG baixado; o motor PES remove o fundo automaticamente.</p>
       <button id="download-image" class="secondary" type="button" hidden>Baixar imagem criada pela IA</button>
     </section>
 
@@ -296,6 +306,17 @@
     applyLanguage(savedLanguage);
     const savedTheme=localStorage.getItem('matriz_magica_theme')||'current';
     document.body.dataset.theme=savedTheme;
+    document.querySelectorAll('.background-swatch').forEach(button=>{
+      button.addEventListener('click',()=>{
+        $('#image-background').value=button.dataset.color;
+        preview.closest('.preview-wrap').style.setProperty('--preview-background',button.dataset.color);
+        scheduleRegenerate();
+      });
+    });
+    $('#image-background').addEventListener('change',()=>{
+      preview.closest('.preview-wrap').style.setProperty('--preview-background',$('#image-background').value);
+      scheduleRegenerate();
+    });
     function bytesToBase64(bytes){
       let binary='';
       const chunk=0x8000;
@@ -321,6 +342,7 @@
     function setSelectedImage(blob,name,fromAi=false){
       selected=blob;
       preview.closest('.preview-wrap')?.classList.add('stitch-texture');
+      preview.closest('.preview-wrap').style.setProperty('--preview-background',$('#image-background').value);
       if(previewUrl)URL.revokeObjectURL(previewUrl);
       previewUrl=URL.createObjectURL(blob);
       preview.src=previewUrl;
@@ -378,14 +400,26 @@
       finally{button.disabled=false;button.textContent='Criar imagem com IA';}
     });
 
+    async function blobWithBackground(blob,color){
+      const source=await createImageBitmap(blob);
+      const canvas=document.createElement('canvas');
+      canvas.width=source.width;canvas.height=source.height;
+      const context=canvas.getContext('2d');
+      context.fillStyle=color;
+      context.fillRect(0,0,canvas.width,canvas.height);
+      context.drawImage(source,0,0);
+      return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    }
+
     $('#download-image').addEventListener('click',async()=>{
       if(!aiImage)return;
+      const downloadBlob=await blobWithBackground(aiImage,$('#image-background').value);
       if(window.AndroidBridge?.downloadImage){
-        const bytes=new Uint8Array(await aiImage.arrayBuffer());
+        const bytes=new Uint8Array(await downloadBlob.arrayBuffer());
         window.AndroidBridge.downloadImage(bytesToBase64(bytes));
         return;
       }
-      const url=URL.createObjectURL(aiImage),anchor=document.createElement('a');
+      const url=URL.createObjectURL(downloadBlob),anchor=document.createElement('a');
       anchor.href=url;anchor.download='imagem-matriz-magica-ia.png';
       document.body.appendChild(anchor);anchor.click();anchor.remove();
       setTimeout(()=>URL.revokeObjectURL(url),3000);
@@ -406,6 +440,7 @@
       form.append('outline_color',$('#o').checked&&$('#outline-mode').value==='custom'?$('#outline-color').value:'');
       form.append('outline_width',$('#outline-width').value);
       form.append('manual_strokes',manualMode?JSON.stringify(manualStrokes):'');
+      form.append('background_color',$('#image-background').value);
       if(manualMode&&!manualStrokes.length){status.textContent='Desenhe ao menos uma borda manual antes de gerar.';return;}
       go.disabled=true;
       go.textContent='Digitalizando...';

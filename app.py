@@ -102,7 +102,6 @@ def decoration_asset(asset_name: str):
         "stitch-cat.png",
         "pwa-icon-192.png",
         "pwa-icon-512.png",
-        "embroidery-texture.png",
     }
     if asset_name not in allowed:
         raise HTTPException(404, "Imagem decorativa não encontrada.")
@@ -724,6 +723,7 @@ def digitize(
     outline_color: str = Form(""),
     outline_width: str = Form("medium"),
     manual_strokes: str = Form(""),
+    background_color: str = Form("#ffffff"),
 ):
     if not (1 <= width_cm <= 10 and 1 <= height_cm <= 10):
         raise HTTPException(400, "Use dimensões entre 1 e 10 cm.")
@@ -755,7 +755,7 @@ def digitize(
                 strokes = []
         pattern = engine.digitize(
             img, width_cm, height_cm, colors, row_spacing_mm, outline,
-            selected_outline, outline_width, strokes
+            selected_outline, outline_width, strokes, background_color
         )
         out = io.BytesIO()
         pyembroidery.write_pes(pattern, out)
