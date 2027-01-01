@@ -103,6 +103,7 @@ def decoration_asset(asset_name: str):
         "stitch-cat.png",
         "pwa-icon-192.png",
         "pwa-icon-512.png",
+        "loading-character.png",
     }
     if asset_name not in allowed:
         raise HTTPException(404, "Imagem decorativa não encontrada.")

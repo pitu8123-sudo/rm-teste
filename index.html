@@ -87,6 +87,16 @@
     @media(max-width:850px){.decorative-frame .edge-needle{display:none}.decorative-frame img{opacity:.68}.decorative-frame .edge-bear{width:58px}.decorative-frame .edge-rabbit,.decorative-frame .edge-cat{width:56px}.decorative-frame .edge-hoop{width:52px}.decorative-frame .edge-spool{width:42px}}
     @media(prefers-reduced-motion:reduce){.mascot-row img,.decorative-frame img,:is(.top,nav a,.num,.upload,.filetag,.primary,button:not(.secondary),.side,.spool:nth-child(1),footer)::after{animation:none}}
     .theme-banner{display:block;width:100%;height:auto;max-height:310px;object-fit:cover;object-position:center;border-bottom:3px solid #9d49dc}
+    .generation-character{position:fixed;z-index:45;right:14px;bottom:14px;width:150px;display:none;cursor:pointer;filter:drop-shadow(0 8px 16px #17092355);user-select:none;-webkit-user-select:none}
+    .generation-character.visible{display:block;animation:character-pop .35s ease-out}
+    .generation-character img{display:block;width:100%;height:auto;pointer-events:none}
+    .generation-character .finger{position:absolute;right:10px;top:42px;font-size:42px;opacity:0;pointer-events:none}
+    .generation-character.pressed img{animation:character-press .7s ease}
+    .generation-character.pressed .finger{opacity:1;animation:finger-press .7s ease}
+    @keyframes character-pop{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
+    @keyframes character-press{0%,100%{transform:none}45%{transform:translateY(5px) scale(.96)}}
+    @keyframes finger-press{0%{opacity:0;transform:translate(18px,-22px) scale(.8)}35%{opacity:1;transform:translate(-4px,8px) scale(1)}70%{opacity:1;transform:translate(-4px,8px) scale(.88)}100%{opacity:0;transform:translate(-4px,8px) scale(.8)}}
+    @media(max-width:560px){.generation-character{width:105px;right:8px;bottom:8px}.generation-character .finger{font-size:30px;top:30px}}
     body[data-theme="rose"]{background:radial-gradient(circle at 10% 20%,#ffd3e6 0 8%,transparent 30%),radial-gradient(circle at 85% 70%,#e58bb6 0 7%,transparent 28%),linear-gradient(135deg,#fff0f7,#f8dbea)}
     body[data-theme="blue"]{background:radial-gradient(circle at 12% 25%,#bfe8ff 0 8%,transparent 30%),radial-gradient(circle at 82% 72%,#79b9df 0 7%,transparent 28%),linear-gradient(135deg,#effaff,#d8ebf7)}
     body[data-theme="green"]{background:radial-gradient(circle at 10% 20%,#d8f8d5 0 8%,transparent 30%),radial-gradient(circle at 85% 70%,#86d68d 0 7%,transparent 28%),linear-gradient(135deg,#efffee,#dcefd9)}
@@ -102,6 +112,10 @@
   </style>
 </head>
 <body>
+  <div id="generation-character" class="generation-character" role="button" tabindex="0" aria-label="Tocar na personagem">
+    <img src="/assets/loading-character.png" alt="">
+    <span class="finger" aria-hidden="true">☝️</span>
+  </div>
   <img class="theme-banner" src="/assets/matriz-magica-theme-banner.jpg" alt="Matriz Mágica — Bordados Encantados">
   <div class="decorative-frame" aria-hidden="true">
     <img class="edge-bear" src="/assets/stitch-bear.png" alt="">
@@ -258,6 +272,17 @@
   <footer><p>Sua criatividade sem limites!</p><p style="margin-top:7px">Erika, mentora por trás do projeto</p></footer>
   <script>
     const $=selector=>document.querySelector(selector);
+    const generationCharacter=$('#generation-character');
+    function pressGenerationCharacter(){
+      generationCharacter.classList.remove('pressed');
+      void generationCharacter.offsetWidth;
+      generationCharacter.classList.add('pressed');
+      setTimeout(()=>generationCharacter.classList.remove('pressed'),750);
+    }
+    generationCharacter.addEventListener('click',pressGenerationCharacter);
+    generationCharacter.addEventListener('keydown',event=>{
+      if(event.key==='Enter'||event.key===' ')pressGenerationCharacter();
+    });
     const translations={
       'pt-BR':{
         language_label:'Idioma',step1:'1 Criar desenho com inteligência artificial',prompt_label:'Descreva o que deseja bordar',
@@ -380,6 +405,7 @@
       button.disabled=true;
       button.textContent='Criando imagem...';
       status.textContent='A IA está criando sua ilustração. Isso pode levar alguns instantes.';
+      generationCharacter.classList.add('visible');
       try{
         const response=await fetch('/api/generate-image',{
           method:'POST',
@@ -397,7 +423,11 @@
          : `Imagem criada por ${providerNames[data.source]||data.source}. Ajuste os parâmetros e gere o PES.`;
         if(data.warning) status.textContent+=` ${data.warning}`;
       }catch(error){status.textContent='Falha ao criar a imagem: '+error.message;}
-      finally{button.disabled=false;button.textContent='Criar imagem com IA';}
+      finally{
+        generationCharacter.classList.remove('visible','pressed');
+        button.disabled=false;
+        button.textContent='Criar imagem com IA';
+      }
     });
 
     async function blobWithBackground(blob,color){
